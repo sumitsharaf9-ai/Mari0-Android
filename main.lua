@@ -1816,6 +1816,9 @@ function love.focus(f)
 end
 
 function pauseaudio()
+	if characters then
+		characters.stopTheme()
+	end
 	love.audio.pause()
 	if isweb then --love.audio.pause() doesn't work on web
 		for name, source in pairs(music.loaded) do

@@ -1,83 +1,165 @@
--- Crossover playable characters merged from Contra, Batman, Castlevania, Mari0 AE, Mari0 CE, Mari0pository, and SMB-Crossover
+-- Crossover characters, physics, weapons, per-character chiptune music, and Portal Gun restriction
 characters = {}
 
 characterlist = {
 	"mario",
-	"luigi",
-	"toad",
-	"toadette",
-	"chell",
 	"bill",
 	"lance",
-	"batman",
 	"simon",
-	"sonic",
+	"megaman",
 	"samus",
-	"quote",
 	"link",
-	"littlemac",
+	"ryu",
+	"sophia",
+	"luigi",
+	"protoman",
+	"bass",
+	"roll",
+	"alucard",
+	"sypha",
+	"grant",
 	"pit",
-	"iceclimber",
+	"kirby",
+	"metaknight",
+	"vicviper",
+	"twinbee",
+	"littlemac",
+	"leonardo",
+	"raphael",
+	"michelangelo",
+	"donatello",
+	"darkwing",
+	"scrooge",
 	"blackmage",
 	"fighter",
+	"mikejones",
+	"rygar",
+	"iceclimber",
+	"chip",
+	"dale",
+	"zelda2link",
+	"smb3mario",
+	"smb3luigi",
+	"chell",
+	"sonic",
+	"batman",
+	"quote",
+	"toad",
+	"toadette",
 	"rainbowdash",
 	"shrek"
 }
 
 characternames = {
-	mario = "mario",
-	luigi = "luigi",
-	toad = "toad",
-	toadette = "toadette",
-	chell = "chell",
+	mario = "mario (portal)",
 	bill = "bill (contra)",
 	lance = "lance (contra)",
-	batman = "batman",
 	simon = "simon belmont",
-	sonic = "sonic",
+	megaman = "mega man",
 	samus = "samus aran",
-	quote = "quote",
 	link = "link",
-	littlemac = "little mac",
+	ryu = "ryu hayabusa",
+	sophia = "sophia iii",
+	luigi = "luigi",
+	protoman = "proto man",
+	bass = "bass",
+	roll = "roll",
+	alucard = "alucard",
+	sypha = "sypha",
+	grant = "grant",
 	pit = "pit",
-	iceclimber = "popo",
+	kirby = "kirby",
+	metaknight = "meta knight",
+	vicviper = "vic viper",
+	twinbee = "twinbee",
+	littlemac = "little mac",
+	leonardo = "leonardo",
+	raphael = "raphael",
+	michelangelo = "michelangelo",
+	donatello = "donatello",
+	darkwing = "darkwing duck",
+	scrooge = "scrooge mcduck",
 	blackmage = "black mage",
 	fighter = "fighter",
+	mikejones = "mike jones",
+	rygar = "rygar",
+	iceclimber = "popo",
+	chip = "chip",
+	dale = "dale",
+	zelda2link = "zelda ii link",
+	smb3mario = "smb3 mario",
+	smb3luigi = "smb3 luigi",
+	chell = "chell (portal)",
+	sonic = "sonic",
+	batman = "batman",
+	quote = "quote",
+	toad = "toad",
+	toadette = "toadette",
 	rainbowdash = "rainbow dash",
 	shrek = "shrek"
 }
 
-characterweapons = {
-	mario = "fireball / portal",
-	luigi = "green fireball",
-	toad = "spore shot",
-	toadette = "star shot",
-	chell = "energy orb",
-	bill = "rifle / spread",
-	lance = "rifle / spread",
-	batman = "batarang",
-	simon = "holy cross",
-	sonic = "sonic wave",
-	samus = "power beam",
-	quote = "polar star",
-	link = "sword beam",
-	littlemac = "ko punch wave",
-	pit = "sacred arrow",
-	iceclimber = "ice mallet",
-	blackmage = "fire / bolt",
-	fighter = "blade slash",
-	rainbowdash = "sonic rainboom",
-	shrek = "onion toss"
+-- Per-character traits: portalGun, music theme, sfx, speed/jump/gravity multipliers, airJumps, projectile frame
+characters.profiles = {
+	mario        = { portalGun = true,  music = nil,       sfx = nil,      speedMul = 1.00, jumpMul = 1.00, gravMul = 1.00, airJumps = 0, proj = 1,  rate = 0.20 },
+	chell        = { portalGun = true,  music = nil,       sfx = "buster", speedMul = 1.04, jumpMul = 1.03, gravMul = 0.98, airJumps = 0, proj = 5,  rate = 0.20 },
+	bill         = { portalGun = false, music = "vic",     sfx = "gun",    speedMul = 1.12, jumpMul = 1.02, gravMul = 1.00, airJumps = 0, proj = 1,  rate = 0.13, contra = true },
+	lance        = { portalGun = false, music = "vic",     sfx = "gun",    speedMul = 1.12, jumpMul = 1.02, gravMul = 1.00, airJumps = 0, proj = 2,  rate = 0.13, contra = true },
+	simon        = { portalGun = false, music = "cv3",     sfx = "slash",  speedMul = 0.96, jumpMul = 1.05, gravMul = 1.05, airJumps = 1, proj = 4,  rate = 0.22, spin = 14 },
+	alucard      = { portalGun = false, music = "cv3",     sfx = "magic",  speedMul = 1.08, jumpMul = 1.06, gravMul = 0.90, airJumps = 2, proj = 2,  rate = 0.18, spread = 3 },
+	sypha        = { portalGun = false, music = "cv3",     sfx = "magic",  speedMul = 1.00, jumpMul = 1.02, gravMul = 0.95, airJumps = 1, proj = 5,  rate = 0.17, spread = 3 },
+	grant        = { portalGun = false, music = "cv3",     sfx = "slash",  speedMul = 1.18, jumpMul = 1.10, gravMul = 0.90, airJumps = 2, proj = 9,  rate = 0.16, spin = 18 },
+	megaman      = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.02, jumpMul = 1.00, gravMul = 1.02, airJumps = 0, proj = 5,  rate = 0.15 },
+	protoman     = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.05, jumpMul = 1.02, gravMul = 1.00, airJumps = 0, proj = 5,  rate = 0.14 },
+	bass         = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.14, jumpMul = 1.04, gravMul = 0.98, airJumps = 1, proj = 5,  rate = 0.11 },
+	roll         = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.06, jumpMul = 1.04, gravMul = 0.96, airJumps = 1, proj = 12, rate = 0.17 },
+	samus        = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.04, jumpMul = 1.08, gravMul = 0.84, airJumps = 1, proj = 6,  rate = 0.15 },
+	link         = { portalGun = false, music = "zelda2",  sfx = "slash",  speedMul = 1.02, jumpMul = 1.00, gravMul = 1.00, airJumps = 0, proj = 7,  rate = 0.20, spin = 10 },
+	zelda2link   = { portalGun = false, music = "zelda2",  sfx = "slash",  speedMul = 1.05, jumpMul = 1.05, gravMul = 0.98, airJumps = 0, proj = 7,  rate = 0.18, spin = 12 },
+	ryu          = { portalGun = false, music = "tmnt",    sfx = "slash",  speedMul = 1.22, jumpMul = 1.12, gravMul = 0.95, airJumps = 1, proj = 9,  rate = 0.15, spin = 20 },
+	sophia       = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.08, jumpMul = 1.10, gravMul = 0.85, airJumps = 1, proj = 11, rate = 0.18 },
+	pit          = { portalGun = false, music = "zelda2",  sfx = "slash",  speedMul = 1.04, jumpMul = 1.02, gravMul = 0.82, airJumps = 4, proj = 7,  rate = 0.17 },
+	kirby        = { portalGun = false, music = "kirby",   sfx = "magic",  speedMul = 0.98, jumpMul = 0.96, gravMul = 0.78, airJumps = 6, proj = 12, rate = 0.18 },
+	metaknight   = { portalGun = false, music = "kirby",   sfx = "slash",  speedMul = 1.16, jumpMul = 1.04, gravMul = 0.82, airJumps = 5, proj = 7,  rate = 0.14, spin = 12 },
+	vicviper     = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.25, jumpMul = 0.88, gravMul = 0.45, airJumps = 99, proj = 10, rate = 0.12 },
+	twinbee      = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.20, jumpMul = 0.88, gravMul = 0.45, airJumps = 99, proj = 10, rate = 0.13 },
+	littlemac    = { portalGun = false, music = "mac",     sfx = "slash",  speedMul = 1.20, jumpMul = 1.02, gravMul = 1.02, airJumps = 0, proj = 1,  rate = 0.16, shortRange = true },
+	leonardo     = { portalGun = false, music = "tmnt",    sfx = "slash",  speedMul = 1.12, jumpMul = 1.06, gravMul = 0.96, airJumps = 1, proj = 7,  rate = 0.17, spin = 16 },
+	raphael      = { portalGun = false, music = "tmnt",    sfx = "slash",  speedMul = 1.15, jumpMul = 1.05, gravMul = 0.96, airJumps = 1, proj = 9,  rate = 0.15, spin = 18 },
+	michelangelo = { portalGun = false, music = "tmnt",    sfx = "slash",  speedMul = 1.14, jumpMul = 1.08, gravMul = 0.94, airJumps = 1, proj = 4,  rate = 0.16, spin = 20 },
+	donatello    = { portalGun = false, music = "tmnt",    sfx = "slash",  speedMul = 1.08, jumpMul = 1.08, gravMul = 0.95, airJumps = 1, proj = 7,  rate = 0.19, spin = 12 },
+	darkwing     = { portalGun = false, music = "darkwing",sfx = "gun",    speedMul = 1.06, jumpMul = 1.04, gravMul = 0.96, airJumps = 1, proj = 5,  rate = 0.17 },
+	scrooge      = { portalGun = false, music = "darkwing",sfx = "slash",  speedMul = 1.05, jumpMul = 1.08, gravMul = 0.95, airJumps = 1, proj = 3,  rate = 0.20, spin = 14 },
+	blackmage    = { portalGun = false, music = "zelda2",  sfx = "magic",  speedMul = 0.98, jumpMul = 1.00, gravMul = 0.96, airJumps = 1, proj = 2,  rate = 0.18, spin = 12 },
+	fighter      = { portalGun = false, music = "zelda2",  sfx = "slash",  speedMul = 1.04, jumpMul = 1.02, gravMul = 1.00, airJumps = 0, proj = 7,  rate = 0.18, spin = 10 },
+	mikejones    = { portalGun = false, music = "mike",    sfx = "slash",  speedMul = 1.06, jumpMul = 1.05, gravMul = 0.98, airJumps = 0, proj = 8,  rate = 0.18, spin = 16 },
+	rygar        = { portalGun = false, music = "cv3",     sfx = "slash",  speedMul = 1.04, jumpMul = 1.04, gravMul = 0.98, airJumps = 0, proj = 9,  rate = 0.17, spin = 20 },
+	iceclimber   = { portalGun = false, music = "chip",    sfx = "buster", speedMul = 1.02, jumpMul = 1.12, gravMul = 0.92, airJumps = 0, proj = 5,  rate = 0.20, spin = 12 },
+	chip         = { portalGun = false, music = "chip",    sfx = "gun",    speedMul = 1.12, jumpMul = 1.06, gravMul = 0.95, airJumps = 0, proj = 11, rate = 0.20 },
+	dale         = { portalGun = false, music = "chip",    sfx = "gun",    speedMul = 1.12, jumpMul = 1.06, gravMul = 0.95, airJumps = 0, proj = 11, rate = 0.20 },
+	luigi        = { portalGun = false, music = nil,       sfx = "magic",  speedMul = 0.98, jumpMul = 1.14, gravMul = 0.88, airJumps = 0, proj = 2,  rate = 0.22, spin = 12 },
+	smb3mario    = { portalGun = false, music = "mario3",  sfx = "magic",  speedMul = 1.04, jumpMul = 1.04, gravMul = 0.98, airJumps = 0, proj = 2,  rate = 0.20, spin = 12 },
+	smb3luigi    = { portalGun = false, music = "mario3",  sfx = "magic",  speedMul = 1.02, jumpMul = 1.14, gravMul = 0.88, airJumps = 0, proj = 2,  rate = 0.20, spin = 12 },
+	sonic        = { portalGun = false, music = "mike",    sfx = "buster", speedMul = 1.38, jumpMul = 1.06, gravMul = 1.00, airJumps = 1, proj = 8,  rate = 0.16, spin = 22 },
+	batman       = { portalGun = false, music = "darkwing",sfx = "slash",  speedMul = 1.08, jumpMul = 1.06, gravMul = 0.95, airJumps = 1, proj = 3,  rate = 0.20, spin = 18 },
+	quote        = { portalGun = false, music = "vic",     sfx = "gun",    speedMul = 1.08, jumpMul = 1.04, gravMul = 0.96, airJumps = 0, proj = 5,  rate = 0.14 },
+	toad         = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.16, jumpMul = 0.96, gravMul = 1.02, airJumps = 0, proj = 12, rate = 0.20 },
+	toadette     = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.16, jumpMul = 0.98, gravMul = 1.00, airJumps = 0, proj = 12, rate = 0.20 },
+	rainbowdash  = { portalGun = false, music = "kirby",   sfx = "laser",  speedMul = 1.32, jumpMul = 1.04, gravMul = 0.75, airJumps = 5, proj = 8,  rate = 0.15, spin = 18 },
+	shrek        = { portalGun = false, music = "mac",     sfx = "slash",  speedMul = 0.94, jumpMul = 1.00, gravMul = 1.05, airJumps = 0, proj = 11, rate = 0.24, spin = 10 },
 }
 
 characteri = 1
-
 characters.sheets = {}
 characters.quads = {}
 characters.projImg = nil
 characters.projQuads = {}
 characters.projectiles = {}
 characters.shootCooldown = 0
+characters.specialCooldown = 0
+characters.musicSources = {}
+characters.sfxSources = {}
+characters.currentMusicName = nil
 
 function characters.load()
 	for _, id in ipairs(characterlist) do
@@ -106,7 +188,7 @@ function characters.load()
 					img:setFilter("nearest", "nearest")
 					table.insert(characterlist, id)
 					characternames[id] = id
-					characterweapons[id] = "custom shot"
+					characters.profiles[id] = { portalGun = false, music = nil, sfx = "gun", speedMul = 1.05, jumpMul = 1.02, gravMul = 1.0, airJumps = 0, proj = 1, rate = 0.18 }
 					characters.sheets[id] = img
 					characters.quads[id] = {}
 					for f = 1, 6 do
@@ -128,11 +210,18 @@ function characters.load()
 		end
 	end
 
+	for _, sname in ipairs({"gun", "buster", "laser", "slash", "magic"}) do
+		local spath = "sounds/chars/sfx_" .. sname .. ".ogg"
+		if love.filesystem.getInfo(spath) then
+			characters.sfxSources[sname] = love.audio.newSource(spath, "static")
+		end
+	end
+
 	if love.filesystem.getInfo("character.txt") then
 		local saved = love.filesystem.read("character.txt")
 		if saved then
 			saved = saved:gsub("%s+", "")
-			characters.set(saved)
+			characters.set(saved, true)
 		end
 	end
 end
@@ -145,19 +234,114 @@ function characters.current()
 	return characterlist[characteri] or "mario"
 end
 
-function characters.set(id)
-	for idx, cid in ipairs(characterlist) do
-		if cid == id then
-			characteri = idx
-			characters.save()
-			return true
-		end
-	end
-	return false
+function characters.getProfile(id)
+	return characters.profiles[id or characters.current()] or characters.profiles.mario
+end
+
+function characters.getStat(key)
+	local p = characters.getProfile()
+	return p[key]
+end
+
+function characters.hasPortalGun()
+	local p = characters.getProfile()
+	return p.portalGun == true
 end
 
 function characters.isCustom()
 	return characters.current() ~= "mario" and characters.sheets[characters.current()] ~= nil
+end
+
+function characters.playSfx(name)
+	if not soundenabled or not name then return end
+	local src = characters.sfxSources[name]
+	if src then
+		src:stop()
+		src:play()
+	elseif fireballsound then
+		playsound(fireballsound)
+	end
+end
+
+function characters.stopTheme()
+	if characters.currentMusicName and characters.musicSources[characters.currentMusicName] then
+		characters.musicSources[characters.currentMusicName]:stop()
+	end
+	characters.currentMusicName = nil
+end
+
+function characters.hasTheme()
+	local p = characters.getProfile()
+	return p.music ~= nil and love.filesystem.getInfo("sounds/chars/" .. p.music .. ".ogg") ~= nil
+end
+
+function characters.playTheme()
+	local p = characters.getProfile()
+	if not p.music or not soundenabled then return false end
+	local path = "sounds/chars/" .. p.music .. ".ogg"
+	if not love.filesystem.getInfo(path) then return false end
+
+	if characters.currentMusicName and characters.currentMusicName ~= p.music then
+		characters.stopTheme()
+	end
+
+	if not characters.musicSources[p.music] then
+		local ok, src = pcall(love.audio.newSource, path, "stream")
+		if ok and src then
+			src:setLooping(true)
+			characters.musicSources[p.music] = src
+		end
+	end
+
+	local src = characters.musicSources[p.music]
+	if src then
+		characters.currentMusicName = p.music
+		if not src:isPlaying() then
+			src:play()
+		end
+		return true
+	end
+	return false
+end
+
+function characters.syncMusicOnSwitch()
+	if gamestate ~= "game" or pausemenuopen then return end
+	local p1 = objects and objects["player"] and objects["player"][1]
+	if p1 and p1.starred then return end
+
+	-- Clear active portals if switching away from a Portal Gun hero
+	if not characters.hasPortalGun() and objects and objects["player"] then
+		for _, pl in pairs(objects["player"]) do
+			if pl and pl.removeportals then
+				pl:removeportals()
+			end
+		end
+	end
+
+	characters.stopTheme()
+	if stopmusic then
+		pcall(stopmusic)
+	end
+	if playmusic then
+		pcall(playmusic)
+	end
+	if touchcontrols and touchcontrols.updateLayout then
+		touchcontrols.updateLayout()
+	end
+end
+
+function characters.set(id, silent)
+	for idx, cid in ipairs(characterlist) do
+		if cid == id then
+			characteri = idx
+			characters.save()
+			if not silent then
+				characters.syncMusicOnSwitch()
+			end
+			return true
+		end
+	end
+	return false
 end
 
 function characters.cycle(dir)
@@ -168,6 +352,7 @@ function characters.cycle(dir)
 		characteri = #characterlist
 	end
 	characters.save()
+	characters.syncMusicOnSwitch()
 end
 
 function characters.drawIcon(id, x, y, size)
@@ -225,67 +410,68 @@ local function spawnProj(x, y, angle, speed, frame, spin, life)
 end
 
 function characters.shoot(player)
-	if not characters.isCustom() then return end
 	if not player or player.dead or not player.controlsenabled then return end
 	if characters.shootCooldown > 0 then return end
 
-	local id = characters.current()
-	local angle = player.pointingangle or 0
+	local p = characters.getProfile()
+	local angle = player.pointingangle or (-math.pi / 2)
+	local spawnX = player.x + player.width / 2
+	local spawnY = player.y + player.height * 0.45
+	local tier = player.size or 1
+	local speed = p.shortRange and 22 or 26
+	local life = p.shortRange and 0.45 or 1.6
+
+	characters.shootCooldown = p.rate or 0.18
+
+	if p.contra then
+		if tier >= 3 then
+			-- 5-way super spread
+			for _, off in ipairs({-0.36, -0.18, 0, 0.18, 0.36}) do
+				spawnProj(spawnX, spawnY, angle + off, speed, 2, 0, life)
+			end
+		elseif tier >= 2 then
+			-- 3-way spread gun
+			for _, off in ipairs({-0.22, 0, 0.22}) do
+				spawnProj(spawnX, spawnY, angle + off, speed, 2, 0, life)
+			end
+		else
+			spawnProj(spawnX, spawnY, angle, speed, p.proj or 1, 0, life)
+		end
+	elseif p.spread or tier >= 3 then
+		-- Power-up / magic spread
+		local count = (tier >= 2) and 3 or 1
+		if count == 3 then
+			for _, off in ipairs({-0.18, 0, 0.18}) do
+				spawnProj(spawnX, spawnY, angle + off, speed, p.proj or 5, p.spin or 0, life)
+			end
+		else
+			spawnProj(spawnX, spawnY, angle, speed, p.proj or 5, p.spin or 0, life)
+		end
+	elseif tier >= 2 then
+		-- Twin shot when Mushroom powered up
+		spawnProj(spawnX, spawnY - 0.18, angle, speed, p.proj or 5, p.spin or 0, life)
+		spawnProj(spawnX, spawnY + 0.18, angle, speed, p.proj or 5, p.spin or 0, life)
+	else
+		spawnProj(spawnX, spawnY, angle, speed, p.proj or 5, p.spin or 0, life)
+	end
+
+	characters.playSfx(p.sfx)
+end
+
+function characters.special(player)
+	if not player or player.dead or not player.controlsenabled then return end
+	if characters.specialCooldown > 0 then return end
+	local p = characters.getProfile()
+	local angle = player.pointingangle or (-math.pi / 2)
 	local spawnX = player.x + player.width / 2
 	local spawnY = player.y + player.height * 0.45
 
-	if id == "bill" or id == "lance" then
-		characters.shootCooldown = 0.14
-		if player.size and player.size >= 2 then
-			for _, offset in ipairs({-0.22, 0, 0.22}) do
-				spawnProj(spawnX, spawnY, angle + offset, 26, 2, 0, 1.5)
-			end
-		else
-			spawnProj(spawnX, spawnY, angle, 26, 1, 0, 1.5)
-		end
-	elseif id == "batman" then
-		characters.shootCooldown = 0.22
-		spawnProj(spawnX, spawnY, angle, 22, 3, 16, 1.8)
-	elseif id == "simon" then
-		characters.shootCooldown = 0.24
-		spawnProj(spawnX, spawnY, angle, 20, 4, 14, 1.8)
-	elseif id == "samus" then
-		characters.shootCooldown = 0.16
-		spawnProj(spawnX, spawnY, angle, 27, 6, 0, 1.6)
-		if player.size and player.size >= 2 then
-			spawnProj(spawnX, spawnY, angle - 0.12, 27, 6, 0, 1.6)
-			spawnProj(spawnX, spawnY, angle + 0.12, 27, 6, 0, 1.6)
-		end
-	elseif id == "quote" or id == "chell" then
-		characters.shootCooldown = 0.15
-		spawnProj(spawnX, spawnY, angle, 25, 5, 0, 1.5)
-	elseif id == "link" or id == "fighter" then
-		characters.shootCooldown = 0.20
-		spawnProj(spawnX, spawnY, angle, 24, 7, 10, 1.5)
-	elseif id == "blackmage" then
-		characters.shootCooldown = 0.20
-		spawnProj(spawnX, spawnY, angle, 23, 2, 12, 1.6)
-	elseif id == "pit" then
-		characters.shootCooldown = 0.18
-		spawnProj(spawnX, spawnY, angle, 28, 7, 0, 1.6)
-	elseif id == "sonic" or id == "rainbowdash" then
-		characters.shootCooldown = 0.18
-		spawnProj(spawnX, spawnY, angle, 26, 8, 18, 1.5)
-	elseif id == "littlemac" then
-		characters.shootCooldown = 0.18
-		spawnProj(spawnX, spawnY, angle, 22, 1, 0, 0.7)
-	elseif id == "iceclimber" then
-		characters.shootCooldown = 0.22
-		spawnProj(spawnX, spawnY, angle, 20, 5, 12, 1.5)
-	else
-		-- luigi, toad, toadette, shrek
-		characters.shootCooldown = 0.22
-		spawnProj(spawnX, spawnY, angle, 21, 2, 12, 1.5)
+	characters.specialCooldown = 0.75
+	-- Radial 5-shot burst or charged mega shot
+	for _, off in ipairs({-0.45, -0.22, 0, 0.22, 0.45}) do
+		spawnProj(spawnX, spawnY, angle + off, 28, p.proj or 2, p.spin or 12, 1.4)
 	end
-
-	if fireballsound then
-		playsound(fireballsound)
-	end
+	characters.playSfx(p.sfx or "magic")
 end
 
 local enemyTables = {"goomba", "koopa", "plant", "cheep", "squid", "hammerbro", "lakito", "bulletbill", "flyingfish", "bowser"}
@@ -294,11 +480,27 @@ function characters.update(dt)
 	if characters.shootCooldown > 0 then
 		characters.shootCooldown = math.max(0, characters.shootCooldown - dt)
 	end
+	if characters.specialCooldown > 0 then
+		characters.specialCooldown = math.max(0, characters.specialCooldown - dt)
+	end
 
-	if characters.isCustom() and gamestate == "game" and not pausemenuopen and not editormode then
+	-- Rapid fire when holding ATK (or RUN for non-portal characters)
+	if gamestate == "game" and not pausemenuopen and not editormode then
 		local p = objects and objects["player"] and objects["player"][1]
-		if p and runkey(1) and characters.shootCooldown <= 0 then
-			characters.shoot(p)
+		if p then
+			local wantFire = false
+			if touchcontrols and touchcontrols.enabled then
+				if touchcontrols.isDown("atk") then
+					wantFire = true
+				elseif not characters.hasPortalGun() and touchcontrols.isDown("run") then
+					wantFire = true
+				end
+			elseif not characters.hasPortalGun() and runkey(1) then
+				wantFire = true
+			end
+			if wantFire and characters.shootCooldown <= 0 then
+				characters.shoot(p)
+			end
 		end
 	end
 

@@ -1,4 +1,4 @@
--- Android virtual joystick, movable touch controls, and fullscreen coordinate mapping for Mari0
+-- Android virtual joystick (movement + 8-way aim), movable touch controls, dynamic Portal/Attack buttons, and Character Select grid
 touchcontrols = {}
 
 touchcontrols.enabled = false
@@ -14,6 +14,8 @@ touchcontrols.held = {
 	reload = false,
 	portal1 = false,
 	portal2 = false,
+	atk = false,
+	special = false,
 	pause = false
 }
 
@@ -25,8 +27,14 @@ touchcontrols.offsetY = 0
 touchcontrols.aimX = 400
 touchcontrols.aimY = 224
 
+touchcontrols.joyActive = false
+touchcontrols.joyAimAngle = -math.pi / 2
+touchcontrols.lastFacingAngle = -math.pi / 2
+touchcontrols.manualAim = false
+
 touchcontrols.editMode = false
 touchcontrols.charMenuOpen = false
+touchcontrols.charPage = 1
 touchcontrols.customPositions = {} -- [id] = { xRatio, yRatio }
 
 touchcontrols.joystick = {
@@ -42,6 +50,7 @@ touchcontrols.joystick = {
 touchcontrols.buttons = {}
 touchcontrols.editButton = { x = 0, y = 0, w = 0, h = 0 }
 touchcontrols.resetButton = { x = 0, y = 0, w = 0, h = 0 }
+touchcontrols.charButton = { x = 0, y = 0, w = 0, h = 0 }
 
 local LAYOUT_FILE = "touchlayout.txt"
 
@@ -109,6 +118,8 @@ function touchcontrols.updateLayout()
 	local rightBaseX = sw - margin - btnR
 	local bottomBaseY = sh - margin - btnR
 
+	local hasPortal = (not characters) or characters.hasPortalGun()
+
 	local defs = {
 		{
 			id = "jump",
@@ -127,36 +138,12 @@ function touchcontrols.updateLayout()
 			color = {0.88, 0.25, 0.25}
 		},
 		{
-			id = "portal2",
-			label = "P2",
-			x = rightBaseX,
-			y = bottomBaseY - gap,
-			r = math.floor(btnR * 0.88),
-			color = {1.0, 0.55, 0.1}
-		},
-		{
-			id = "portal1",
-			label = "P1",
-			x = rightBaseX - gap,
-			y = bottomBaseY - math.floor(gap * 0.88),
-			r = math.floor(btnR * 0.88),
-			color = {0.2, 0.55, 1.0}
-		},
-		{
 			id = "use",
 			label = "USE",
 			x = rightBaseX - gap * 2,
 			y = bottomBaseY - math.floor(gap * 0.35),
 			r = math.floor(btnR * 0.75),
 			color = {0.7, 0.7, 0.75}
-		},
-		{
-			id = "reload",
-			label = "RESET",
-			x = rightBaseX - gap,
-			y = bottomBaseY - math.floor(gap * 1.78),
-			r = math.floor(btnR * 0.68),
-			color = {0.65, 0.45, 0.85}
 		},
 		{
 			id = "pause",
@@ -167,6 +154,50 @@ function touchcontrols.updateLayout()
 			color = {0.5, 0.5, 0.55}
 		}
 	}
+
+	if hasPortal then
+		table.insert(defs, {
+			id = "portal2",
+			label = "P2",
+			x = rightBaseX,
+			y = bottomBaseY - gap,
+			r = math.floor(btnR * 0.88),
+			color = {1.0, 0.55, 0.1}
+		})
+		table.insert(defs, {
+			id = "portal1",
+			label = "P1",
+			x = rightBaseX - gap,
+			y = bottomBaseY - math.floor(gap * 0.88),
+			r = math.floor(btnR * 0.88),
+			color = {0.2, 0.55, 1.0}
+		})
+		table.insert(defs, {
+			id = "reload",
+			label = "RESET",
+			x = rightBaseX - gap,
+			y = bottomBaseY - math.floor(gap * 1.78),
+			r = math.floor(btnR * 0.68),
+			color = {0.65, 0.45, 0.85}
+		})
+	else
+		table.insert(defs, {
+			id = "atk",
+			label = "ATK",
+			x = rightBaseX,
+			y = bottomBaseY - gap,
+			r = math.floor(btnR * 0.92),
+			color = {1.0, 0.55, 0.1}
+		})
+		table.insert(defs, {
+			id = "special",
+			label = "SPL",
+			x = rightBaseX - gap,
+			y = bottomBaseY - math.floor(gap * 0.88),
+			r = math.floor(btnR * 0.84),
+			color = {0.65, 0.35, 0.95}
+		})
+	end
 
 	for _, b in ipairs(defs) do
 		local custom = touchcontrols.customPositions[b.id]
@@ -194,7 +225,7 @@ function touchcontrols.updateLayout()
 	touchcontrols.charButton = {
 		x = margin + ew + math.floor(margin * 0.5),
 		y = margin,
-		w = math.floor(ew * 1.9),
+		w = math.floor(ew * 2.1),
 		h = eh
 	}
 end
@@ -260,6 +291,24 @@ local function updateJoystickFromTouch(sx, sy)
 	end
 	j.active = true
 
+	-- Update 8-way aim direction from joystick vector
+	if dist > j.r * 0.16 then
+		local rawAngle = math.atan2(dy, dx)
+		local octant = math.floor(rawAngle / (math.pi / 4) + 0.5)
+		local snapped = octant * (math.pi / 4)
+		local ax = math.cos(snapped)
+		local ay = math.sin(snapped)
+		-- Mari0 pointingangle: 0 = up, -pi/2 = right, pi/2 = left, pi = down
+		touchcontrols.joyAimAngle = math.atan2(-ax, -ay)
+		touchcontrols.joyActive = true
+		touchcontrols.manualAim = false
+		if ax > 0.25 then
+			touchcontrols.lastFacingAngle = -math.pi / 2
+		elseif ax < -0.25 then
+			touchcontrols.lastFacingAngle = math.pi / 2
+		end
+	end
+
 	local dead = j.r * 0.22
 	return {
 		left = dx < -dead,
@@ -276,7 +325,7 @@ local function triggerPress(action)
 	end
 
 	if gamestate == "intro" then
-		if action == "jump" or action == "run" then
+		if action == "jump" or action == "run" or action == "atk" then
 			intro_keypressed()
 		end
 		return
@@ -289,6 +338,7 @@ local function triggerPress(action)
 			up = "up",
 			down = "down",
 			jump = "return",
+			atk = "return",
 			run = "escape"
 		}
 		local k = keyMap[action]
@@ -306,6 +356,7 @@ local function triggerPress(action)
 				up = "up",
 				down = "down",
 				jump = "return",
+				atk = "return",
 				run = "escape"
 			}
 			local k = keyMap[action]
@@ -316,10 +367,26 @@ local function triggerPress(action)
 		end
 
 		if action == "portal1" then
-			game_mousepressed(touchcontrols.aimX, touchcontrols.aimY, 1)
+			if not characters or characters.hasPortalGun() then
+				game_mousepressed(touchcontrols.aimX, touchcontrols.aimY, 1)
+			end
 			return
 		elseif action == "portal2" then
-			game_mousepressed(touchcontrols.aimX, touchcontrols.aimY, 2)
+			if not characters or characters.hasPortalGun() then
+				game_mousepressed(touchcontrols.aimX, touchcontrols.aimY, 2)
+			end
+			return
+		elseif action == "atk" then
+			local p = objects and objects["player"] and objects["player"][1]
+			if characters and p then
+				characters.shoot(p)
+			end
+			return
+		elseif action == "special" then
+			local p = objects and objects["player"] and objects["player"][1]
+			if characters and p then
+				characters.special(p)
+			end
 			return
 		end
 
@@ -343,6 +410,7 @@ local function triggerRelease(action)
 			up = "up",
 			down = "down",
 			jump = "return",
+			atk = "return",
 			run = "escape"
 		}
 		local k = keyMap[action]
@@ -372,6 +440,8 @@ local function recomputeHeld()
 		reload = false,
 		portal1 = false,
 		portal2 = false,
+		atk = false,
+		special = false,
 		pause = false
 	}
 
@@ -392,6 +462,7 @@ local function recomputeHeld()
 		touchcontrols.joystick.knobX = touchcontrols.joystick.x
 		touchcontrols.joystick.knobY = touchcontrols.joystick.y
 		touchcontrols.joystick.active = false
+		touchcontrols.joyActive = false
 	end
 
 	for k, v in pairs(newHeld) do
@@ -409,6 +480,7 @@ local function dispatchAimMouse(eventType, sx, sy)
 	local gx, gy = touchcontrols.screenToGame(sx, sy)
 	touchcontrols.aimX = gx
 	touchcontrols.aimY = gy
+	touchcontrols.manualAim = (eventType == "press")
 
 	if eventType == "press" then
 		if gamestate == "menu" or gamestate == "mappackmenu" or gamestate == "onlinemenu" or gamestate == "options" then
@@ -432,6 +504,7 @@ local function dispatchAimMouse(eventType, sx, sy)
 			end
 		end
 	elseif eventType == "release" then
+		touchcontrols.manualAim = false
 		if gamestate == "menu" or gamestate == "options" then
 			menu_mousereleased(gx, gy, 1)
 		elseif gamestate == "game" then
@@ -446,23 +519,32 @@ end
 
 local function getCharMenuRects()
 	local sw, sh = touchcontrols.screenW, touchcontrols.screenH
-	local cols, rows = 5, 4
-	local padX = math.floor(sw * 0.06)
+	local cols, rows = 6, 4
+	local perPage = cols * rows
+	local total = characterlist and #characterlist or 0
+	local totalPages = math.max(1, math.ceil(total / perPage))
+	if touchcontrols.charPage > totalPages then touchcontrols.charPage = totalPages end
+	if touchcontrols.charPage < 1 then touchcontrols.charPage = 1 end
+
+	local padX = math.floor(sw * 0.05)
 	local padTop = math.floor(sh * 0.14)
-	local padBot = math.floor(sh * 0.08)
-	local gap = 8
+	local padBot = math.floor(sh * 0.05)
+	local gap = 6
 	local boxW = sw - padX * 2
 	local boxH = sh - padTop - padBot
 	local cellW = math.floor((boxW - gap * (cols - 1)) / cols)
 	local cellH = math.floor((boxH - gap * (rows - 1)) / rows)
+
 	local cards = {}
+	local startIdx = (touchcontrols.charPage - 1) * perPage + 1
+	local endIdx = math.min(total, startIdx + perPage - 1)
 	if characterlist then
-		for idx, id in ipairs(characterlist) do
-			if idx > cols * rows then break end
-			local c = (idx - 1) % cols
-			local r = math.floor((idx - 1) / cols)
+		for idx = startIdx, endIdx do
+			local localIdx = idx - startIdx
+			local c = localIdx % cols
+			local r = math.floor(localIdx / cols)
 			table.insert(cards, {
-				id = id,
+				id = characterlist[idx],
 				x = padX + c * (cellW + gap),
 				y = padTop + r * (cellH + gap),
 				w = cellW,
@@ -470,22 +552,31 @@ local function getCharMenuRects()
 			})
 		end
 	end
-	local closeBtn = {
-		x = sw - padX - 88,
-		y = math.max(8, padTop - 38),
-		w = 88,
-		h = 30
-	}
-	return cards, closeBtn
+
+	local topY = math.max(6, padTop - 36)
+	local closeBtn = { x = sw - padX - 84, y = topY, w = 84, h = 28 }
+	local nextBtn  = { x = closeBtn.x - 90, y = topY, w = 82, h = 28 }
+	local prevBtn  = { x = nextBtn.x - 90, y = topY, w = 82, h = 28 }
+	return cards, closeBtn, prevBtn, nextBtn, totalPages
 end
 
 function touchcontrols.touchpressed(id, sx, sy)
 	if not touchcontrols.enabled then return end
 
 	if touchcontrols.charMenuOpen then
-		local cards, closeBtn = getCharMenuRects()
+		local cards, closeBtn, prevBtn, nextBtn, totalPages = getCharMenuRects()
 		if inRect(sx, sy, closeBtn) then
 			touchcontrols.charMenuOpen = false
+			return
+		end
+		if inRect(sx, sy, prevBtn) then
+			touchcontrols.charPage = touchcontrols.charPage - 1
+			if touchcontrols.charPage < 1 then touchcontrols.charPage = totalPages end
+			return
+		end
+		if inRect(sx, sy, nextBtn) then
+			touchcontrols.charPage = touchcontrols.charPage + 1
+			if touchcontrols.charPage > totalPages then touchcontrols.charPage = 1 end
 			return
 		end
 		for _, card in ipairs(cards) do
@@ -632,12 +723,19 @@ function touchcontrols.draw()
 	love.graphics.setLineWidth(2)
 	local font = love.graphics.getFont()
 
-	-- Draw Virtual Joystick
+	-- Draw Virtual Joystick (Movement + 8-Way Aim)
 	local j = touchcontrols.joystick
 	love.graphics.setColor(0.15, 0.15, 0.18, 0.35)
 	love.graphics.circle("fill", j.x, j.y, j.r)
 	love.graphics.setColor(1, 1, 1, touchcontrols.editMode and 0.85 or 0.45)
 	love.graphics.circle("line", j.x, j.y, j.r)
+
+	-- Show active aim direction dot on joystick rim
+	local aimAngle = touchcontrols.joyActive and touchcontrols.joyAimAngle or touchcontrols.lastFacingAngle
+	local ax = -math.sin(aimAngle)
+	local ay = -math.cos(aimAngle)
+	love.graphics.setColor(1, 0.85, 0.25, touchcontrols.joyActive and 0.9 or 0.45)
+	love.graphics.circle("fill", j.x + ax * j.r * 0.86, j.y + ay * j.r * 0.86, 5)
 
 	love.graphics.setColor(1, 1, 1, j.active and 0.8 or 0.45)
 	love.graphics.circle("fill", j.knobX, j.knobY, j.knobR)
@@ -692,25 +790,33 @@ function touchcontrols.draw()
 	end
 
 	if touchcontrols.charMenuOpen and characters then
-		love.graphics.setColor(0, 0, 0, 0.8)
+		love.graphics.setColor(0, 0, 0, 0.84)
 		love.graphics.rectangle("fill", 0, 0, sw, sh)
 
-		local cards, closeBtn = getCharMenuRects()
-		local title = "SELECT CHARACTER (" .. #characterlist .. " HEROES)"
+		local cards, closeBtn, prevBtn, nextBtn, totalPages = getCharMenuRects()
+		local title = string.format("SELECT HERO (%d TOTAL) - PAGE %d/%d", #characterlist, touchcontrols.charPage, totalPages)
 		love.graphics.setColor(1, 1, 0.5, 1)
-		love.graphics.print(title, math.floor(sw * 0.06), math.max(12, closeBtn.y + 6))
+		love.graphics.print(title, math.floor(sw * 0.05), closeBtn.y + 6)
 
-		love.graphics.setColor(0.75, 0.22, 0.22, 0.85)
-		love.graphics.rectangle("fill", closeBtn.x, closeBtn.y, closeBtn.w, closeBtn.h, 6, 6)
-		love.graphics.setColor(1, 1, 1, 0.9)
-		love.graphics.rectangle("line", closeBtn.x, closeBtn.y, closeBtn.w, closeBtn.h, 6, 6)
-		love.graphics.print("CLOSE", math.floor(closeBtn.x + (closeBtn.w - font:getWidth("CLOSE")) / 2), math.floor(closeBtn.y + (closeBtn.h - font:getHeight()) / 2))
+		for _, btnInfo in ipairs({
+			{ r = prevBtn, lbl = "< PREV", col = {0.22, 0.35, 0.55} },
+			{ r = nextBtn, lbl = "NEXT >", col = {0.22, 0.35, 0.55} },
+			{ r = closeBtn, lbl = "CLOSE", col = {0.75, 0.22, 0.22} }
+		}) do
+			local r = btnInfo.r
+			love.graphics.setColor(btnInfo.col[1], btnInfo.col[2], btnInfo.col[3], 0.85)
+			love.graphics.rectangle("fill", r.x, r.y, r.w, r.h, 6, 6)
+			love.graphics.setColor(1, 1, 1, 0.9)
+			love.graphics.rectangle("line", r.x, r.y, r.w, r.h, 6, 6)
+			love.graphics.print(btnInfo.lbl, math.floor(r.x + (r.w - font:getWidth(btnInfo.lbl)) / 2), math.floor(r.y + (r.h - font:getHeight()) / 2))
+		end
 
 		local cur = characters.current()
 		for _, card in ipairs(cards) do
 			local selected = (card.id == cur)
+			local prof = characters.getProfile(card.id)
 			if selected then
-				love.graphics.setColor(0.18, 0.52, 0.85, 0.9)
+				love.graphics.setColor(0.18, 0.52, 0.85, 0.92)
 			else
 				love.graphics.setColor(0.14, 0.16, 0.22, 0.88)
 			end
@@ -723,13 +829,18 @@ function touchcontrols.draw()
 			local iy = card.y + 4
 			if not characters.drawIcon(card.id, ix, iy, iconSize) then
 				love.graphics.setColor(0.9, 0.2, 0.2, 0.9)
-				love.graphics.circle("fill", ix + iconSize / 2, iy + iconSize / 2, iconSize * 0.38)
+				love.graphics.circle("fill", ix + iconSize / 2, iy + iconSize / 2, iconSize * 0.36)
 				love.graphics.setColor(1, 1, 1, 1)
 				love.graphics.print("M", math.floor(ix + iconSize / 2 - font:getWidth("M") / 2), math.floor(iy + iconSize / 2 - font:getHeight() / 2))
 			end
 
+			if prof.portalGun then
+				love.graphics.setColor(0.2, 0.75, 1.0, 0.95)
+				love.graphics.print("PORTAL", card.x + 4, card.y + 3)
+			end
+
 			local nm = string.upper(characternames[card.id] or card.id)
-			if #nm > 13 then nm = string.sub(nm, 1, 12) .. "." end
+			if #nm > 12 then nm = string.sub(nm, 1, 11) .. "." end
 			love.graphics.setColor(1, 1, 1, 1)
 			love.graphics.print(nm, math.floor(card.x + (card.w - font:getWidth(nm)) / 2), card.y + card.h - font:getHeight() - 4)
 		end

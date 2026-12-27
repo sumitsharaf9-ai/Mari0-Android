@@ -1604,7 +1604,7 @@ function game_draw()
 		local minex, miney, minecox, minecoy
 
 		--PORTAL UI STUFF
-		if levelfinished == false then
+		if levelfinished == false and (not characters or characters.hasPortalGun()) then
 			for pl = 1, players do
 				if objects["player"][pl].controlsenabled and objects["player"][pl].t == "portal" and objects["player"][pl].vine == false then
 					local sourcex, sourcey = objects["player"][pl].x+6/16, objects["player"][pl].y+6/16
@@ -2734,14 +2734,16 @@ function game_keypressed(key, scancode)
 			objects["player"][i]:rightkey()
 		end
 
-		if controls[i]["portal1"][1] == scancode then
-			shootportal(i, 1, objects["player"][i].x+6/16, objects["player"][i].y+6/16, objects["player"][i].pointingangle)
-			return
-		end
+		if (not characters or characters.hasPortalGun()) then
+			if controls[i]["portal1"][1] == scancode then
+				shootportal(i, 1, objects["player"][i].x+6/16, objects["player"][i].y+6/16, objects["player"][i].pointingangle)
+				return
+			end
 
-		if controls[i]["portal2"][1] == scancode then
-			shootportal(i, 2, objects["player"][i].x+6/16, objects["player"][i].y+6/16, objects["player"][i].pointingangle)
-			return
+			if controls[i]["portal2"][1] == scancode then
+				shootportal(i, 2, objects["player"][i].x+6/16, objects["player"][i].y+6/16, objects["player"][i].pointingangle)
+				return
+			end
 		end
 	end
 
@@ -2927,6 +2929,14 @@ function game_mousepressed(x, y, button)
 		end
 
 		if not noupdate and objects["player"][mouseowner] and objects["player"][mouseowner].controlsenabled and objects["player"][mouseowner].vine == false then
+			if characters and not characters.hasPortalGun() then
+				if button == 1 then
+					characters.shoot(objects["player"][mouseowner])
+				elseif button == 2 then
+					characters.special(objects["player"][mouseowner])
+				end
+				return
+			end
 
 			if button == 1 or button == 2 and objects["player"][mouseowner] then
 				--knockback
@@ -4178,6 +4188,9 @@ function inmap(x, y)
 end
 
 function playmusic()
+	if characters and characters.hasTheme() and characters.playTheme() then
+		return
+	end
 	if musici == 7 and custommusic then
 		music:play(custommusic)
 	elseif musici ~= 1 then
@@ -4190,6 +4203,9 @@ function playmusic()
 end
 
 function stopmusic()
+	if characters then
+		characters.stopTheme()
+	end
 	if musici ~= 1 then
 		if mariotime < 100 and mariotime > 0 then
 			music:stopIndex(musici-1, true)

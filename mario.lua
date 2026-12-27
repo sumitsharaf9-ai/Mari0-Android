@@ -907,11 +907,15 @@ function mario:update(dt)
 	end
 
 	if self.controlsenabled then
+		local gravMul = (characters and self.playernumber == 1 and characters.getStat("gravMul")) or 1
+		if not self.falling and not self.jumping then
+			self.airJumpsLeft = (characters and self.playernumber == 1 and characters.getStat("airJumps")) or 0
+		end
 		if self.jumping then
 			if underwater then
-				self.gravity = uwyaccelerationjumping
+				self.gravity = uwyaccelerationjumping * gravMul
 			else
-				self.gravity = yaccelerationjumping
+				self.gravity = yaccelerationjumping * gravMul
 			end
 
 			if self.speedy > 0 then
@@ -920,9 +924,9 @@ function mario:update(dt)
 			end
 		else
 			if underwater then
-				self.gravity = uwyacceleration
+				self.gravity = uwyacceleration * gravMul
 			else
-				self.gravity = yacceleration
+				self.gravity = yacceleration * gravMul
 			end
 		end
 
@@ -1018,6 +1022,26 @@ end
 
 function mario:updateangle()
 	--UPDATE THE PLAYER ANGLE
+	if self.playernumber == 1 and touchcontrols and touchcontrols.enabled then
+		if touchcontrols.joyActive then
+			self.pointingangle = touchcontrols.joyAimAngle
+		elseif touchcontrols.manualAim then
+			local scale = scale
+			if shaders and shaders.scale then scale = shaders.scale end
+			self.pointingangle = math.atan2(self.x+6/16-xscroll-(touchcontrols.aimX/16/scale), (self.y+6/16-.5)-(touchcontrols.aimY/16/scale))
+		else
+			self.pointingangle = touchcontrols.lastFacingAngle or (-math.pi/2)
+		end
+		if self.pointingangle == 0 then
+			self.pointingangle = 0
+		end
+		local px = (self.x + 6/16 - xscroll) * 16 * scale
+		local py = (self.y + 6/16 - 0.5) * 16 * scale
+		touchcontrols.aimX = px - math.sin(self.pointingangle) * 120 * scale
+		touchcontrols.aimY = py - math.cos(self.pointingangle) * 120 * scale
+		return
+	end
+
 	if self.playernumber == mouseowner then
 		local scale = scale
 		if shaders and shaders.scale then scale = shaders.scale end
@@ -1056,10 +1080,11 @@ function mario:updateangle()
 end
 
 function mario:movement(dt)
-	local maxrunspeed = maxrunspeed
-	local maxwalkspeed = maxwalkspeed
-	local runacceleration = runacceleration
-	local walkacceleration = walkacceleration
+	local speedMul = (characters and self.playernumber == 1 and characters.getStat("speedMul")) or 1
+	local maxrunspeed = maxrunspeed * speedMul
+	local maxwalkspeed = maxwalkspeed * speedMul
+	local runacceleration = runacceleration * speedMul
+	local walkacceleration = walkacceleration * speedMul
 	--Orange gel
 	--not in air
 	if self.falling == false and self.jumping == false then
@@ -1561,15 +1586,19 @@ function mario:jump()
 				return
 			end
 
-			if self.falling == false then
+			if self.falling == false or (self.airJumpsLeft and self.airJumpsLeft > 0) then
+				if self.falling then
+					self.airJumpsLeft = self.airJumpsLeft - 1
+				end
 				if self.size == 1 then
 					playsound(jumpsound)
 				else
 					playsound(jumpbigsound)
 				end
 
-				local force = -jumpforce - (math.abs(self.speedx) / maxrunspeed)*jumpforceadd
-				force = math.max(-jumpforce - jumpforceadd, force)
+				local jumpMul = (characters and self.playernumber == 1 and characters.getStat("jumpMul")) or 1
+				local force = (-jumpforce - (math.abs(self.speedx) / maxrunspeed)*jumpforceadd) * jumpMul
+				force = math.max((-jumpforce - jumpforceadd) * jumpMul, force)
 
 				self.speedy = force
 				self.jumping = true
