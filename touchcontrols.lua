@@ -1,8 +1,8 @@
--- Android touch controls and fullscreen coordinate mapping for Mari0
+-- Android virtual joystick, movable touch controls, and fullscreen coordinate mapping for Mari0
 touchcontrols = {}
 
 touchcontrols.enabled = false
-touchcontrols.touches = {} -- [touchId] = {x, y, action, dpadDir}
+touchcontrols.touches = {} -- [touchId] = {x, y, action, dragTarget, dragOffX, dragOffY}
 touchcontrols.held = {
 	left = false,
 	right = false,
@@ -25,16 +25,54 @@ touchcontrols.offsetY = 0
 touchcontrols.aimX = 400
 touchcontrols.aimY = 224
 
+touchcontrols.editMode = false
+touchcontrols.customPositions = {} -- [id] = { xRatio, yRatio }
+
+touchcontrols.joystick = {
+	x = 0,
+	y = 0,
+	r = 0,
+	knobX = 0,
+	knobY = 0,
+	knobR = 0,
+	active = false
+}
+
 touchcontrols.buttons = {}
-touchcontrols.dpad = { x = 0, y = 0, r = 0 }
+touchcontrols.editButton = { x = 0, y = 0, w = 0, h = 0 }
+touchcontrols.resetButton = { x = 0, y = 0, w = 0, h = 0 }
+
+local LAYOUT_FILE = "touchlayout.txt"
+
+local function loadLayout()
+	if not love.filesystem.getInfo(LAYOUT_FILE) then return end
+	local data = love.filesystem.read(LAYOUT_FILE)
+	if not data then return end
+	for line in data:gmatch("[^\r\n]+") do
+		local id, rx, ry = line:match("^([^:]+):([%d%.%-]+):([%d%.%-]+)$")
+		if id and rx and ry then
+			touchcontrols.customPositions[id] = { tonumber(rx), tonumber(ry) }
+		end
+	end
+end
+
+local function saveLayout()
+	local lines = {}
+	for id, pos in pairs(touchcontrols.customPositions) do
+		table.insert(lines, string.format("%s:%.4f:%.4f", id, pos[1], pos[2]))
+	end
+	love.filesystem.write(LAYOUT_FILE, table.concat(lines, "\n"))
+end
 
 function touchcontrols.init()
 	touchcontrols.enabled = (love.system.getOS() == "Android")
+	loadLayout()
 	touchcontrols.updateLayout()
 end
 
 function touchcontrols.updateLayout()
 	local sw, sh = love.graphics.getDimensions()
+	if sw <= 0 or sh <= 0 then return end
 	touchcontrols.screenW = sw
 	touchcontrols.screenH = sh
 
@@ -46,11 +84,23 @@ function touchcontrols.updateLayout()
 
 	local unit = math.min(sw, sh)
 	local margin = math.floor(unit * 0.05)
-	local dpadR = math.floor(unit * 0.16)
-	touchcontrols.dpad = {
-		x = margin + dpadR,
-		y = sh - margin - dpadR,
-		r = dpadR
+	local joyR = math.floor(unit * 0.16)
+
+	local joyX = margin + joyR
+	local joyY = sh - margin - joyR
+	if touchcontrols.customPositions["joystick"] then
+		joyX = math.floor(touchcontrols.customPositions["joystick"][1] * sw)
+		joyY = math.floor(touchcontrols.customPositions["joystick"][2] * sh)
+	end
+
+	touchcontrols.joystick = {
+		x = joyX,
+		y = joyY,
+		r = joyR,
+		knobX = joyX,
+		knobY = joyY,
+		knobR = math.floor(joyR * 0.42),
+		active = false
 	}
 
 	local btnR = math.floor(unit * 0.078)
@@ -58,10 +108,10 @@ function touchcontrols.updateLayout()
 	local rightBaseX = sw - margin - btnR
 	local bottomBaseY = sh - margin - btnR
 
-	touchcontrols.buttons = {
+	local defs = {
 		{
 			id = "jump",
-			label = "A",
+			label = "JUMP",
 			x = rightBaseX,
 			y = bottomBaseY,
 			r = btnR,
@@ -69,7 +119,7 @@ function touchcontrols.updateLayout()
 		},
 		{
 			id = "run",
-			label = "B",
+			label = "RUN",
 			x = rightBaseX - gap,
 			y = bottomBaseY + math.floor(btnR * 0.12),
 			r = btnR,
@@ -101,7 +151,7 @@ function touchcontrols.updateLayout()
 		},
 		{
 			id = "reload",
-			label = "R",
+			label = "RESET",
 			x = rightBaseX - gap,
 			y = bottomBaseY - math.floor(gap * 1.78),
 			r = math.floor(btnR * 0.68),
@@ -109,12 +159,36 @@ function touchcontrols.updateLayout()
 		},
 		{
 			id = "pause",
-			label = "II",
+			label = "PAUSE",
 			x = sw - margin - math.floor(btnR * 0.65),
 			y = margin + math.floor(btnR * 0.65),
 			r = math.floor(btnR * 0.65),
 			color = {0.5, 0.5, 0.55}
 		}
+	}
+
+	for _, b in ipairs(defs) do
+		local custom = touchcontrols.customPositions[b.id]
+		if custom then
+			b.x = math.floor(custom[1] * sw)
+			b.y = math.floor(custom[2] * sh)
+		end
+	end
+	touchcontrols.buttons = defs
+
+	local ew = math.floor(unit * 0.16)
+	local eh = math.floor(unit * 0.08)
+	touchcontrols.editButton = {
+		x = margin,
+		y = margin,
+		w = ew,
+		h = eh
+	}
+	touchcontrols.resetButton = {
+		x = margin + ew + math.floor(margin * 0.5),
+		y = margin,
+		w = ew,
+		h = eh
 	}
 end
 
@@ -134,10 +208,21 @@ local function dist2(x1, y1, x2, y2)
 	return dx * dx + dy * dy
 end
 
+local function inRect(sx, sy, r)
+	return sx >= r.x and sx <= r.x + r.w and sy >= r.y and sy <= r.y + r.h
+end
+
 local function hitTest(sx, sy)
-	local d = touchcontrols.dpad
-	if dist2(sx, sy, d.x, d.y) <= (d.r * 1.2) ^ 2 then
-		return "dpad"
+	if inRect(sx, sy, touchcontrols.editButton) then
+		return "edit_toggle"
+	end
+	if touchcontrols.editMode and inRect(sx, sy, touchcontrols.resetButton) then
+		return "edit_reset"
+	end
+
+	local j = touchcontrols.joystick
+	if dist2(sx, sy, j.x, j.y) <= (j.r * 1.25) ^ 2 then
+		return "joystick"
 	end
 
 	for _, b in ipairs(touchcontrols.buttons) do
@@ -149,18 +234,29 @@ local function hitTest(sx, sy)
 	return "aim"
 end
 
-local function getDpadDirs(sx, sy)
-	local d = touchcontrols.dpad
-	local dx = sx - d.x
-	local dy = sy - d.y
-	local dead = d.r * 0.25
-	local dirs = {
+local function updateJoystickFromTouch(sx, sy)
+	local j = touchcontrols.joystick
+	local dx = sx - j.x
+	local dy = sy - j.y
+	local dist = math.sqrt(dx * dx + dy * dy)
+	local maxDist = j.r * 0.85
+
+	if dist > maxDist and dist > 0 then
+		j.knobX = j.x + (dx / dist) * maxDist
+		j.knobY = j.y + (dy / dist) * maxDist
+	else
+		j.knobX = sx
+		j.knobY = sy
+	end
+	j.active = true
+
+	local dead = j.r * 0.22
+	return {
 		left = dx < -dead,
 		right = dx > dead,
 		up = dy < -dead,
 		down = dy > dead
 	}
-	return dirs
 end
 
 local function triggerPress(action)
@@ -261,8 +357,10 @@ local function recomputeHeld()
 		pause = false
 	}
 
+	local joyActive = false
 	for _, t in pairs(touchcontrols.touches) do
-		if t.action == "dpad" and t.dirs then
+		if t.action == "joystick" and t.dirs then
+			joyActive = true
 			if t.dirs.left then newHeld.left = true end
 			if t.dirs.right then newHeld.right = true end
 			if t.dirs.up then newHeld.up = true end
@@ -270,6 +368,12 @@ local function recomputeHeld()
 		elseif t.action ~= "aim" and newHeld[t.action] ~= nil then
 			newHeld[t.action] = true
 		end
+	end
+
+	if not joyActive then
+		touchcontrols.joystick.knobX = touchcontrols.joystick.x
+		touchcontrols.joystick.knobY = touchcontrols.joystick.y
+		touchcontrols.joystick.active = false
 	end
 
 	for k, v in pairs(newHeld) do
@@ -325,9 +429,49 @@ end
 function touchcontrols.touchpressed(id, sx, sy)
 	if not touchcontrols.enabled then return end
 	local action = hitTest(sx, sy)
+
+	if action == "edit_toggle" then
+		touchcontrols.editMode = not touchcontrols.editMode
+		if not touchcontrols.editMode then
+			saveLayout()
+		end
+		return
+	end
+
+	if touchcontrols.editMode then
+		if action == "edit_reset" then
+			touchcontrols.customPositions = {}
+			saveLayout()
+			touchcontrols.updateLayout()
+			return
+		end
+		if action == "joystick" then
+			touchcontrols.touches[id] = {
+				x = sx, y = sy, action = "drag",
+				dragTarget = "joystick",
+				dragOffX = touchcontrols.joystick.x - sx,
+				dragOffY = touchcontrols.joystick.y - sy
+			}
+			return
+		elseif action ~= "aim" then
+			for _, b in ipairs(touchcontrols.buttons) do
+				if b.id == action then
+					touchcontrols.touches[id] = {
+						x = sx, y = sy, action = "drag",
+						dragTarget = b,
+						dragOffX = b.x - sx,
+						dragOffY = b.y - sy
+					}
+					return
+				end
+			end
+		end
+		return
+	end
+
 	local entry = { x = sx, y = sy, action = action }
-	if action == "dpad" then
-		entry.dirs = getDpadDirs(sx, sy)
+	if action == "joystick" then
+		entry.dirs = updateJoystickFromTouch(sx, sy)
 	end
 	touchcontrols.touches[id] = entry
 
@@ -346,8 +490,32 @@ function touchcontrols.touchmoved(id, sx, sy)
 	entry.x = sx
 	entry.y = sy
 
-	if entry.action == "dpad" then
-		entry.dirs = getDpadDirs(sx, sy)
+	if entry.action == "drag" then
+		local nx = math.max(20, math.min(touchcontrols.screenW - 20, sx + entry.dragOffX))
+		local ny = math.max(20, math.min(touchcontrols.screenH - 20, sy + entry.dragOffY))
+		if entry.dragTarget == "joystick" then
+			touchcontrols.joystick.x = nx
+			touchcontrols.joystick.y = ny
+			touchcontrols.joystick.knobX = nx
+			touchcontrols.joystick.knobY = ny
+			touchcontrols.customPositions["joystick"] = {
+				nx / touchcontrols.screenW,
+				ny / touchcontrols.screenH
+			}
+		else
+			local b = entry.dragTarget
+			b.x = nx
+			b.y = ny
+			touchcontrols.customPositions[b.id] = {
+				nx / touchcontrols.screenW,
+				ny / touchcontrols.screenH
+			}
+		end
+		return
+	end
+
+	if entry.action == "joystick" then
+		entry.dirs = updateJoystickFromTouch(sx, sy)
 		recomputeHeld()
 	elseif entry.action == "aim" then
 		local gx, gy = touchcontrols.screenToGame(sx, sy)
@@ -362,9 +530,12 @@ function touchcontrols.touchreleased(id, sx, sy)
 	if not entry then return end
 
 	local wasAim = (entry.action == "aim")
+	local wasDrag = (entry.action == "drag")
 	touchcontrols.touches[id] = nil
 
-	if wasAim then
+	if wasDrag then
+		saveLayout()
+	elseif wasAim then
 		dispatchAimMouse("release", sx, sy)
 	else
 		recomputeHeld()
@@ -374,48 +545,63 @@ end
 function touchcontrols.draw()
 	if not touchcontrols.enabled then return end
 
-	love.graphics.push("all")
-	love.graphics.setLineWidth(2)
-
-	-- Draw D-pad
-	local d = touchcontrols.dpad
-	love.graphics.setColor(0.15, 0.15, 0.18, 0.35)
-	love.graphics.circle("fill", d.x, d.y, d.r)
-	love.graphics.setColor(1, 1, 1, 0.45)
-	love.graphics.circle("line", d.x, d.y, d.r)
-
-	local arm = d.r * 0.42
-	local thick = d.r * 0.32
-	-- Highlight active directions
-	local dirs = {
-		{ name = "up",    x = d.x - thick/2, y = d.y - d.r * 0.85, w = thick, h = arm },
-		{ name = "down",  x = d.x - thick/2, y = d.y + d.r * 0.85 - arm, w = thick, h = arm },
-		{ name = "left",  x = d.x - d.r * 0.85, y = d.y - thick/2, w = arm, h = thick },
-		{ name = "right", x = d.x + d.r * 0.85 - arm, y = d.y - thick/2, w = arm, h = thick }
-	}
-	for _, seg in ipairs(dirs) do
-		if touchcontrols.held[seg.name] then
-			love.graphics.setColor(1, 1, 1, 0.75)
-		else
-			love.graphics.setColor(1, 1, 1, 0.28)
-		end
-		love.graphics.rectangle("fill", seg.x, seg.y, seg.w, seg.h, 4, 4)
+	local sw, sh = love.graphics.getDimensions()
+	if sw ~= touchcontrols.screenW or sh ~= touchcontrols.screenH then
+		touchcontrols.updateLayout()
 	end
 
-	-- Draw action buttons
+	love.graphics.push("all")
+	love.graphics.setLineWidth(2)
+	local font = love.graphics.getFont()
+
+	-- Draw Virtual Joystick
+	local j = touchcontrols.joystick
+	love.graphics.setColor(0.15, 0.15, 0.18, 0.35)
+	love.graphics.circle("fill", j.x, j.y, j.r)
+	love.graphics.setColor(1, 1, 1, touchcontrols.editMode and 0.85 or 0.45)
+	love.graphics.circle("line", j.x, j.y, j.r)
+
+	love.graphics.setColor(1, 1, 1, j.active and 0.8 or 0.45)
+	love.graphics.circle("fill", j.knobX, j.knobY, j.knobR)
+	love.graphics.setColor(1, 1, 1, 0.9)
+	love.graphics.circle("line", j.knobX, j.knobY, j.knobR)
+
+	-- Draw Action Buttons
 	for _, b in ipairs(touchcontrols.buttons) do
 		local active = touchcontrols.held[b.id]
 		local alpha = active and 0.75 or 0.38
 		love.graphics.setColor(b.color[1], b.color[2], b.color[3], alpha)
 		love.graphics.circle("fill", b.x, b.y, b.r)
-		love.graphics.setColor(1, 1, 1, active and 0.9 or 0.5)
+		love.graphics.setColor(1, 1, 1, (active or touchcontrols.editMode) and 0.9 or 0.5)
 		love.graphics.circle("line", b.x, b.y, b.r)
 
-		love.graphics.setColor(1, 1, 1, active and 1.0 or 0.85)
-		local font = love.graphics.getFont()
+		love.graphics.setColor(1, 1, 1, active and 1.0 or 0.9)
 		local tw = font:getWidth(b.label)
 		local th = font:getHeight()
 		love.graphics.print(b.label, math.floor(b.x - tw / 2), math.floor(b.y - th / 2))
+	end
+
+	-- Draw Edit / Done button
+	local eb = touchcontrols.editButton
+	love.graphics.setColor(touchcontrols.editMode and 0.2 or 0.15, touchcontrols.editMode and 0.75 or 0.15, 0.25, 0.6)
+	love.graphics.rectangle("fill", eb.x, eb.y, eb.w, eb.h, 6, 6)
+	love.graphics.setColor(1, 1, 1, 0.75)
+	love.graphics.rectangle("line", eb.x, eb.y, eb.w, eb.h, 6, 6)
+	local elabel = touchcontrols.editMode and "DONE" or "MOVE"
+	love.graphics.print(elabel, math.floor(eb.x + (eb.w - font:getWidth(elabel)) / 2), math.floor(eb.y + (eb.h - font:getHeight()) / 2))
+
+	if touchcontrols.editMode then
+		local rb = touchcontrols.resetButton
+		love.graphics.setColor(0.75, 0.25, 0.25, 0.65)
+		love.graphics.rectangle("fill", rb.x, rb.y, rb.w, rb.h, 6, 6)
+		love.graphics.setColor(1, 1, 1, 0.75)
+		love.graphics.rectangle("line", rb.x, rb.y, rb.w, rb.h, 6, 6)
+		local rlabel = "RESET"
+		love.graphics.print(rlabel, math.floor(rb.x + (rb.w - font:getWidth(rlabel)) / 2), math.floor(rb.y + (rb.h - font:getHeight()) / 2))
+
+		local hint = "DRAG JOYSTICK OR BUTTONS TO MOVE"
+		love.graphics.setColor(1, 1, 0.4, 0.95)
+		love.graphics.print(hint, math.floor((sw - font:getWidth(hint)) / 2), eb.y + eb.h + 8)
 	end
 
 	love.graphics.pop()
