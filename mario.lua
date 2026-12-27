@@ -3049,6 +3049,9 @@ function mario:star()
 end
 
 function mario:fire()
+	if characters and characters.isCustom() then
+		characters.shoot(self)
+	end
 	if not noupdate and self.controlsenabled and self.size == 3 and self.ducking == false then
 		if self.fireballcount < maxfireballs then
 			local dir = "right"

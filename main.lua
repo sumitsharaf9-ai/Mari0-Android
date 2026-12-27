@@ -190,6 +190,8 @@ function love.load()
 	require "miniblock"
 	require "notgate"
 	require "musicloader"
+	require "characters"
+	characters.load()
 
 	graphicspack = "SMB" --SMB, ALLSTARS
 	playertypei = 1

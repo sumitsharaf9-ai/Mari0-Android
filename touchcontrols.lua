@@ -190,6 +190,12 @@ function touchcontrols.updateLayout()
 		w = ew,
 		h = eh
 	}
+	touchcontrols.charButton = {
+		x = margin + ew + math.floor(margin * 0.5),
+		y = margin,
+		w = math.floor(ew * 1.9),
+		h = eh
+	}
 end
 
 function touchcontrols.screenToGame(sx, sy)
@@ -218,6 +224,9 @@ local function hitTest(sx, sy)
 	end
 	if touchcontrols.editMode and inRect(sx, sy, touchcontrols.resetButton) then
 		return "edit_reset"
+	end
+	if not touchcontrols.editMode and touchcontrols.charButton and inRect(sx, sy, touchcontrols.charButton) then
+		return "char_cycle"
 	end
 
 	local j = touchcontrols.joystick
@@ -446,6 +455,13 @@ function touchcontrols.touchpressed(id, sx, sy)
 		return
 	end
 
+	if action == "char_cycle" then
+		if characters then
+			characters.cycle(1)
+		end
+		return
+	end
+
 	if touchcontrols.editMode then
 		if action == "edit_reset" then
 			touchcontrols.customPositions = {}
@@ -610,6 +626,15 @@ function touchcontrols.draw()
 		local hint = "DRAG JOYSTICK OR BUTTONS TO MOVE"
 		love.graphics.setColor(1, 1, 0.4, 0.95)
 		love.graphics.print(hint, math.floor((sw - font:getWidth(hint)) / 2), eb.y + eb.h + 8)
+	elseif characters and touchcontrols.charButton then
+		local cb = touchcontrols.charButton
+		love.graphics.setColor(0.15, 0.25, 0.45, 0.65)
+		love.graphics.rectangle("fill", cb.x, cb.y, cb.w, cb.h, 6, 6)
+		love.graphics.setColor(1, 1, 1, 0.75)
+		love.graphics.rectangle("line", cb.x, cb.y, cb.w, cb.h, 6, 6)
+		local cname = characternames[characters.current()] or characters.current()
+		local clabel = string.upper(cname)
+		love.graphics.print(clabel, math.floor(cb.x + (cb.w - font:getWidth(clabel)) / 2), math.floor(cb.y + (cb.h - font:getHeight()) / 2))
 	end
 
 	love.graphics.pop()

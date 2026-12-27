@@ -802,6 +802,10 @@ function game_update(dt)
 		table.remove(portalprojectiles, v) --remove
 	end
 
+	if characters then
+		characters.update(dt)
+	end
+
 	--FIRE SPAWNING
 	if not levelfinished and firestarted and (not objects["bowser"][1] or (objects["bowser"][1].backwards == false and objects["bowser"][1].shot == false and objects["bowser"][1].fall == false)) then
 		firetimer = firetimer + dt
@@ -1293,7 +1297,9 @@ function game_draw()
 							end
 						end
 
-						if type(v.graphic) == "table" then
+						if j == "player" and characters and characters.isCustom() and characters.drawPlayer(v, dirscale, horscale) then
+							-- Drawn by custom character renderer
+						elseif type(v.graphic) == "table" then
 							for k = 1, #v.graphic do
 								if v.colors[k] then
 									love.graphics.setColor(v.colors[k])
@@ -1668,6 +1674,10 @@ function game_draw()
 		--Portal projectile
 		for i, v in pairs(portalprojectiles) do
 			v:draw()
+		end
+
+		if characters then
+			characters.drawProjectiles()
 		end
 
 		love.graphics.setColor(1, 1, 1)
