@@ -1435,6 +1435,12 @@ function menu_keypressed(key, scancode)
 			if selection == 0 then
 				game_load(true)
 			elseif selection == 1 then
+				if isandroid and touchcontrols and touchcontrols.openCharSelectAtStart then
+					touchcontrols.openCharSelectAtStart(function()
+						selectworld()
+					end)
+					return
+				end
 				selectworld()
 			elseif selection == 2 then
 				editormode = true

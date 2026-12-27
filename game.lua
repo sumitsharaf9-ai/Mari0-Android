@@ -1299,6 +1299,8 @@ function game_draw()
 
 						if j == "player" and characters and characters.isCustom() and characters.drawPlayer(v, dirscale, horscale) then
 							-- Drawn by custom character renderer
+						elseif characters and characters.drawPickup(j, v) then
+							-- Drawn by character-specific pickup renderer
 						elseif type(v.graphic) == "table" then
 							for k = 1, #v.graphic do
 								if v.colors[k] then

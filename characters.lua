@@ -156,6 +156,36 @@ characters.projImg = nil
 characters.projQuads = {}
 characters.projectiles = {}
 characters.shootCooldown = 0
+characters.pickupImg = nil
+characters.pickupQuads = {}
+characters.slashes = {}
+characters.meleeHeroes = {
+	simon = { reach = 3.2, color = {0.95, 0.78, 0.35}, style = "whip" },
+	link = { reach = 2.0, color = {0.45, 0.95, 0.55}, style = "sword" },
+	zelda2link = { reach = 2.1, color = {0.45, 0.95, 0.55}, style = "sword" },
+	ryu = { reach = 1.9, color = {0.65, 0.85, 1.0}, style = "sword" },
+	metaknight = { reach = 2.2, color = {1.0, 0.9, 0.3}, style = "sword" },
+	fighter = { reach = 2.0, color = {0.4, 0.95, 1.0}, style = "sword" },
+	littlemac = { reach = 1.5, color = {0.3, 0.95, 0.4}, style = "punch" },
+	leonardo = { reach = 2.0, color = {0.3, 0.7, 1.0}, style = "sword" },
+	raphael = { reach = 1.7, color = {1.0, 0.3, 0.3}, style = "sword" },
+	michelangelo = { reach = 2.1, color = {1.0, 0.65, 0.2}, style = "whip" },
+	donatello = { reach = 2.4, color = {0.75, 0.45, 1.0}, style = "whip" },
+	rygar = { reach = 2.6, color = {1.0, 0.75, 0.25}, style = "whip" },
+	iceclimber = { reach = 1.8, color = {0.6, 0.9, 1.0}, style = "punch" },
+	shrek = { reach = 1.7, color = {0.5, 0.9, 0.3}, style = "punch" }
+}
+characters.pickupMap = {
+	bill = 1, lance = 1,
+	simon = 2, alucard = 2, sypha = 2, grant = 2, rygar = 2,
+	megaman = 3, protoman = 3, bass = 3, roll = 3, samus = 3, sophia = 3, vicviper = 3, twinbee = 3,
+	link = 4, zelda2link = 4, pit = 4, blackmage = 4, fighter = 4,
+	ryu = 5, leonardo = 5, raphael = 5, michelangelo = 5, donatello = 5,
+	kirby = 6, metaknight = 6, rainbowdash = 6,
+	sonic = 7, darkwing = 7, scrooge = 7, chip = 7, dale = 7,
+	littlemac = 8, mikejones = 8, iceclimber = 8, shrek = 8
+}
+
 characters.specialCooldown = 0
 characters.musicSources = {}
 characters.sfxSources = {}
@@ -207,6 +237,16 @@ function characters.load()
 		local count = math.floor(pw / 16)
 		for f = 1, count do
 			characters.projQuads[f] = love.graphics.newQuad((f - 1) * 16, 0, 16, 16, pw, ph)
+		end
+	end
+
+	local pkpath = "graphics/characters/pickups.png"
+	if love.filesystem.getInfo(pkpath) then
+		characters.pickupImg = love.graphics.newImage(pkpath)
+		characters.pickupImg:setFilter("nearest", "nearest")
+		local pkw, pkh = characters.pickupImg:getDimensions()
+		for f = 1, math.floor(pkw / 16) do
+			characters.pickupQuads[f] = love.graphics.newQuad((f - 1) * 16, 0, 16, 16, pkw, pkh)
 		end
 	end
 
@@ -423,6 +463,27 @@ function characters.shoot(player)
 
 	characters.shootCooldown = p.rate or 0.18
 
+	local m = characters.meleeHeroes[characters.current()]
+	if m then
+		local dir = (math.sin(angle) <= 0) and 1 or -1
+		table.insert(characters.slashes, {
+			x = spawnX,
+			y = spawnY,
+			dir = dir,
+			reach = m.reach,
+			color = m.color,
+			style = m.style,
+			life = 0.16,
+			maxLife = 0.16,
+			hit = {}
+		})
+		if tier >= 2 then
+			spawnProj(spawnX, spawnY, angle, speed, p.proj or 7, p.spin or 10, life)
+		end
+		characters.playSfx(p.sfx or "slash")
+		return
+	end
+
 	if p.contra then
 		if tier >= 3 then
 			-- 5-way super spread
@@ -504,6 +565,38 @@ function characters.update(dt)
 		end
 	end
 
+	for i = #characters.slashes, 1, -1 do
+		local sl = characters.slashes[i]
+		sl.life = sl.life - dt
+		local p1 = objects and objects["player"] and objects["player"][1]
+		if p1 then
+			sl.x = p1.x + p1.width / 2
+			sl.y = p1.y + p1.height * 0.45
+		end
+		local x0 = sl.dir > 0 and sl.x or (sl.x - sl.reach)
+		local x1 = sl.dir > 0 and (sl.x + sl.reach) or sl.x
+		if objects then
+			for _, etype in ipairs(enemyTables) do
+				if objects[etype] then
+					for _, e in pairs(objects[etype]) do
+						if e and not e.dead and not sl.hit[e] and e.x and e.y and e.width and e.height then
+							if e.x + e.width >= x0 and e.x <= x1 and e.y + e.height >= sl.y - 0.8 and e.y <= sl.y + 0.8 then
+								if e.shotted then
+									e:shotted(sl.dir > 0 and "right" or "left")
+									sl.hit[e] = true
+									if addpoints then addpoints(100, e.x + e.width / 2, e.y) end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		if sl.life <= 0 then
+			table.remove(characters.slashes, i)
+		end
+	end
+
 	for i = #characters.projectiles, 1, -1 do
 		local pr = characters.projectiles[i]
 		pr.x = pr.x + pr.vx * dt
@@ -554,6 +647,21 @@ function characters.update(dt)
 end
 
 function characters.drawProjectiles()
+	for _, sl in ipairs(characters.slashes) do
+		local px = math.floor((sl.x - xscroll) * 16 * scale)
+		local py = math.floor(sl.y * 16 * scale)
+		local len = sl.reach * 16 * scale
+		love.graphics.setColor(sl.color[1], sl.color[2], sl.color[3], 0.9)
+		if sl.style == "whip" then
+			love.graphics.setLineWidth(math.max(2, 3 * scale))
+			love.graphics.line(px, py, px + sl.dir * len, py)
+			love.graphics.circle("fill", px + sl.dir * len, py, 3 * scale)
+		elseif sl.style == "punch" then
+			love.graphics.circle("fill", px + sl.dir * len * 0.65, py, 5 * scale)
+		else
+			love.graphics.arc("fill", px, py, len * 0.85, sl.dir > 0 and -0.8 or (math.pi - 0.8), sl.dir > 0 and 0.8 or (math.pi + 0.8))
+		end
+	end
 	if not characters.projImg then return end
 	love.graphics.setColor(1, 1, 1)
 	for _, pr in ipairs(characters.projectiles) do
@@ -564,4 +672,17 @@ function characters.drawProjectiles()
 			love.graphics.draw(characters.projImg, q, px, py, pr.rot, scale, scale, 8, 8)
 		end
 	end
+end
+
+function characters.drawPickup(j, v)
+	if not characters.isCustom() or not characters.pickupImg then return false end
+	if j ~= "mushroom" and j ~= "flower" then return false end
+	local idx = characters.pickupMap[characters.current()] or 1
+	local q = characters.pickupQuads[idx]
+	if not q then return false end
+	love.graphics.setColor(1, 1, 1)
+	local px = math.floor(((v.x - xscroll) * 16 + (v.offsetX or 0)) * scale)
+	local py = math.floor((v.y * 16 - (v.offsetY or 0)) * scale)
+	love.graphics.draw(characters.pickupImg, q, px, py, 0, scale, scale, v.quadcenterX or 0, v.quadcenterY or 0)
+	return true
 end

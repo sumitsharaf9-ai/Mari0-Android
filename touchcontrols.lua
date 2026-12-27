@@ -34,6 +34,7 @@ touchcontrols.manualAim = false
 
 touchcontrols.editMode = false
 touchcontrols.charMenuOpen = false
+touchcontrols.startCallback = nil
 touchcontrols.charPage = 1
 touchcontrols.customPositions = {} -- [id] = { xRatio, yRatio }
 
@@ -72,6 +73,11 @@ local function saveLayout()
 		table.insert(lines, string.format("%s:%.4f:%.4f", id, pos[1], pos[2]))
 	end
 	love.filesystem.write(LAYOUT_FILE, table.concat(lines, "\n"))
+end
+
+function touchcontrols.openCharSelectAtStart(cb)
+	touchcontrols.startCallback = cb
+	touchcontrols.charMenuOpen = true
 end
 
 function touchcontrols.init()
@@ -585,6 +591,11 @@ function touchcontrols.touchpressed(id, sx, sy)
 					characters.set(card.id)
 				end
 				touchcontrols.charMenuOpen = false
+				if touchcontrols.startCallback then
+					local cb = touchcontrols.startCallback
+					touchcontrols.startCallback = nil
+					cb()
+				end
 				return
 			end
 		end
@@ -778,7 +789,7 @@ function touchcontrols.draw()
 		local hint = "DRAG JOYSTICK OR BUTTONS TO MOVE"
 		love.graphics.setColor(1, 1, 0.4, 0.95)
 		love.graphics.print(hint, math.floor((sw - font:getWidth(hint)) / 2), eb.y + eb.h + 8)
-	elseif characters and touchcontrols.charButton then
+	elseif characters and touchcontrols.charButton and gamestate ~= "game" then
 		local cb = touchcontrols.charButton
 		love.graphics.setColor(0.15, 0.25, 0.45, 0.65)
 		love.graphics.rectangle("fill", cb.x, cb.y, cb.w, cb.h, 6, 6)
