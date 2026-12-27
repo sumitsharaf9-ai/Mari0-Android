@@ -1387,6 +1387,9 @@ function love.keypressed(key, scancode, isrepeat)
 
 	if key == "f12" then
 		love.mouse.setGrabbed(not love.mouse.isGrabbed())
+	elseif key == "tab" and characters then
+		characters.cycle(1)
+		return
 	end
 
 	local inmenu = gamestate == "menu" or gamestate == "mappackmenu" or gamestate == "onlinemenu" or gamestate == "options"

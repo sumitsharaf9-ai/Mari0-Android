@@ -26,6 +26,7 @@ touchcontrols.aimX = 400
 touchcontrols.aimY = 224
 
 touchcontrols.editMode = false
+touchcontrols.charMenuOpen = false
 touchcontrols.customPositions = {} -- [id] = { xRatio, yRatio }
 
 touchcontrols.joystick = {
@@ -443,8 +444,63 @@ local function dispatchAimMouse(eventType, sx, sy)
 	end
 end
 
+local function getCharMenuRects()
+	local sw, sh = touchcontrols.screenW, touchcontrols.screenH
+	local cols, rows = 5, 4
+	local padX = math.floor(sw * 0.06)
+	local padTop = math.floor(sh * 0.14)
+	local padBot = math.floor(sh * 0.08)
+	local gap = 8
+	local boxW = sw - padX * 2
+	local boxH = sh - padTop - padBot
+	local cellW = math.floor((boxW - gap * (cols - 1)) / cols)
+	local cellH = math.floor((boxH - gap * (rows - 1)) / rows)
+	local cards = {}
+	if characterlist then
+		for idx, id in ipairs(characterlist) do
+			if idx > cols * rows then break end
+			local c = (idx - 1) % cols
+			local r = math.floor((idx - 1) / cols)
+			table.insert(cards, {
+				id = id,
+				x = padX + c * (cellW + gap),
+				y = padTop + r * (cellH + gap),
+				w = cellW,
+				h = cellH
+			})
+		end
+	end
+	local closeBtn = {
+		x = sw - padX - 88,
+		y = math.max(8, padTop - 38),
+		w = 88,
+		h = 30
+	}
+	return cards, closeBtn
+end
+
 function touchcontrols.touchpressed(id, sx, sy)
 	if not touchcontrols.enabled then return end
+
+	if touchcontrols.charMenuOpen then
+		local cards, closeBtn = getCharMenuRects()
+		if inRect(sx, sy, closeBtn) then
+			touchcontrols.charMenuOpen = false
+			return
+		end
+		for _, card in ipairs(cards) do
+			if inRect(sx, sy, card) then
+				if characters then
+					characters.set(card.id)
+				end
+				touchcontrols.charMenuOpen = false
+				return
+			end
+		end
+		touchcontrols.charMenuOpen = false
+		return
+	end
+
 	local action = hitTest(sx, sy)
 
 	if action == "edit_toggle" then
@@ -456,9 +512,7 @@ function touchcontrols.touchpressed(id, sx, sy)
 	end
 
 	if action == "char_cycle" then
-		if characters then
-			characters.cycle(1)
-		end
+		touchcontrols.charMenuOpen = true
 		return
 	end
 
@@ -635,6 +689,50 @@ function touchcontrols.draw()
 		local cname = characternames[characters.current()] or characters.current()
 		local clabel = string.upper(cname)
 		love.graphics.print(clabel, math.floor(cb.x + (cb.w - font:getWidth(clabel)) / 2), math.floor(cb.y + (cb.h - font:getHeight()) / 2))
+	end
+
+	if touchcontrols.charMenuOpen and characters then
+		love.graphics.setColor(0, 0, 0, 0.8)
+		love.graphics.rectangle("fill", 0, 0, sw, sh)
+
+		local cards, closeBtn = getCharMenuRects()
+		local title = "SELECT CHARACTER (" .. #characterlist .. " HEROES)"
+		love.graphics.setColor(1, 1, 0.5, 1)
+		love.graphics.print(title, math.floor(sw * 0.06), math.max(12, closeBtn.y + 6))
+
+		love.graphics.setColor(0.75, 0.22, 0.22, 0.85)
+		love.graphics.rectangle("fill", closeBtn.x, closeBtn.y, closeBtn.w, closeBtn.h, 6, 6)
+		love.graphics.setColor(1, 1, 1, 0.9)
+		love.graphics.rectangle("line", closeBtn.x, closeBtn.y, closeBtn.w, closeBtn.h, 6, 6)
+		love.graphics.print("CLOSE", math.floor(closeBtn.x + (closeBtn.w - font:getWidth("CLOSE")) / 2), math.floor(closeBtn.y + (closeBtn.h - font:getHeight()) / 2))
+
+		local cur = characters.current()
+		for _, card in ipairs(cards) do
+			local selected = (card.id == cur)
+			if selected then
+				love.graphics.setColor(0.18, 0.52, 0.85, 0.9)
+			else
+				love.graphics.setColor(0.14, 0.16, 0.22, 0.88)
+			end
+			love.graphics.rectangle("fill", card.x, card.y, card.w, card.h, 6, 6)
+			love.graphics.setColor(selected and 1 or 0.7, selected and 1 or 0.7, selected and 0.4 or 0.8, 0.95)
+			love.graphics.rectangle("line", card.x, card.y, card.w, card.h, 6, 6)
+
+			local iconSize = math.min(math.floor(card.h * 0.58), math.floor(card.w * 0.65))
+			local ix = math.floor(card.x + (card.w - iconSize) / 2)
+			local iy = card.y + 4
+			if not characters.drawIcon(card.id, ix, iy, iconSize) then
+				love.graphics.setColor(0.9, 0.2, 0.2, 0.9)
+				love.graphics.circle("fill", ix + iconSize / 2, iy + iconSize / 2, iconSize * 0.38)
+				love.graphics.setColor(1, 1, 1, 1)
+				love.graphics.print("M", math.floor(ix + iconSize / 2 - font:getWidth("M") / 2), math.floor(iy + iconSize / 2 - font:getHeight() / 2))
+			end
+
+			local nm = string.upper(characternames[card.id] or card.id)
+			if #nm > 13 then nm = string.sub(nm, 1, 12) .. "." end
+			love.graphics.setColor(1, 1, 1, 1)
+			love.graphics.print(nm, math.floor(card.x + (card.w - font:getWidth(nm)) / 2), card.y + card.h - font:getHeight() - 4)
+		end
 	end
 
 	love.graphics.pop()
