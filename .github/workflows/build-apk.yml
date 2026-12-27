@@ -1,0 +1,62 @@
+name: Build Mari0 Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Package game.love
+        run: |
+          zip -r game.love . -x ".git/*" ".github/*" "_DO_NOT_INCLUDE/*" "makelove.toml" "*.apk"
+
+      - name: Download LÖVE 11.5 Android template and Apktool
+        run: |
+          curl -L -o love-11.5-android-embed-norecording.apk \
+            https://github.com/love2d/love-android/releases/download/11.5a/love-11.5-android-embed-norecording.apk
+          curl -sL -o apktool https://raw.githubusercontent.com/iBotPeaches/Apktool/master/scripts/linux/apktool
+          curl -sL -o apktool.jar https://bitbucket.org/iBotPeaches/apktool/downloads/apktool_2.9.3.jar
+          chmod +x apktool
+
+      - name: Decode, inject game.love, and update AndroidManifest.xml
+        run: |
+          ./apktool d -s -f love-11.5-android-embed-norecording.apk -o decoded
+          mkdir -p decoded/assets
+          cp game.love decoded/assets/game.love
+          sed -i 's/package="org.love2d.android"/package="com.stabyourself.mari0"/g' decoded/AndroidManifest.xml
+          sed -i 's/org\.love2d\.android\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION/com.stabyourself.mari0.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION/g' decoded/AndroidManifest.xml
+          sed -i 's/org\.love2d\.android\.androidx-startup/com.stabyourself.mari0.androidx-startup/g' decoded/AndroidManifest.xml
+          sed -i 's/android:label="LÖVE for Android"/android:label="Mari0"/g' decoded/AndroidManifest.xml
+          sed -i 's/android:screenOrientation="landscape"/android:screenOrientation="sensorLandscape"/g' decoded/AndroidManifest.xml
+
+      - name: Build, align, and sign Mari0-Android.apk
+        run: |
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          ./apktool b decoded -o unsigned.apk
+          "$BUILD_TOOLS/zipalign" -f -p 4 unsigned.apk aligned.apk
+          keytool -genkeypair -v -keystore mari0.jks -alias mari0 -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android -dname "CN=Mari0, OU=Android, O=Stabyourself, L=NA, ST=NA, C=US"
+          "$BUILD_TOOLS/apksigner" sign --ks mari0.jks --ks-pass pass:android --ks-key-alias mari0 --key-pass pass:android \
+            --out Mari0-Android.apk aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose Mari0-Android.apk
+
+      - name: Upload Mari0-Android.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mari0-Android.apk
+          path: Mari0-Android.apk
