@@ -305,6 +305,14 @@ local function triggerPress(action)
 			return
 		end
 
+		if action == "portal1" then
+			game_mousepressed(touchcontrols.aimX, touchcontrols.aimY, 1)
+			return
+		elseif action == "portal2" then
+			game_mousepressed(touchcontrols.aimX, touchcontrols.aimY, 2)
+			return
+		end
+
 		local scancode = controls and controls[1] and controls[1][action] and controls[1][action][1]
 		if scancode then
 			game_keypressed(scancode, scancode)
