@@ -6,9 +6,25 @@
 
 function love.load()
 	isweb = love.system.getOS() == "Web" -- running in a browser through love.js
+	isandroid = love.system.getOS() == "Android"
 	if isweb then
 		-- there's nothing to quit to in a browser tab
 		love.event.quit = function() end
+	end
+
+	require "touchcontrols"
+	touchcontrols.init()
+
+	if isandroid then
+		love.mouse.getPosition = function()
+			return touchcontrols.aimX, touchcontrols.aimY
+		end
+		love.mouse.getX = function()
+			return touchcontrols.aimX
+		end
+		love.mouse.getY = function()
+			return touchcontrols.aimY
+		end
 	end
 
 	love.filesystem.setIdentity("mari0")
@@ -830,7 +846,14 @@ function love.update(dt)
 end
 
 function love.draw()
-	shaders:predraw()
+	if isandroid then
+		love.graphics.clear(0, 0, 0)
+		love.graphics.push()
+		love.graphics.translate(touchcontrols.offsetX, touchcontrols.offsetY)
+		love.graphics.scale(touchcontrols.screenScale, touchcontrols.screenScale)
+	else
+		shaders:predraw()
+	end
 
 	if gamestate == "menu" or gamestate == "mappackmenu" or gamestate == "onlinemenu" or gamestate == "options" then
 		menu_draw()
@@ -842,7 +865,12 @@ function love.draw()
 		intro_draw()
 	end
 
-	shaders:postdraw()
+	if isandroid then
+		love.graphics.pop()
+		touchcontrols.draw()
+	else
+		shaders:postdraw()
+	end
 
 	love.graphics.setColor(1, 1,1)
 end
@@ -1277,6 +1305,21 @@ end
 function changescale(s, fullscreen)
 	scale = s
 
+	if isandroid then
+		scale = 2
+		uispace = math.floor(width*16*scale/4)
+		love.window.setMode(0, 0, {fullscreen=true, fullscreentype="desktop", vsync=vsync})
+		gamewidth = width*16*scale
+		gameheight = 224*scale
+		if touchcontrols then
+			touchcontrols.updateLayout()
+		end
+		if shaders then
+			shaders:refresh()
+		end
+		return
+	end
+
 	if fullscreen then
 		fullscreen = true
 		scale = 2
@@ -1324,6 +1367,11 @@ function updatewebscale(dt)
 end
 
 function love.keypressed(key, scancode, isrepeat)
+	if isandroid and key == "acback" then
+		key = "escape"
+		scancode = "escape"
+	end
+
 	if keyprompt then
 		keypromptenter("key", scancode)
 		return
@@ -1376,7 +1424,10 @@ function love.keyreleased(key, scancode)
 	end
 end
 
-function love.mousepressed(x, y, button)
+function love.mousepressed(x, y, button, istouch)
+	if isandroid and istouch then
+		return
+	end
 	if gamestate == "menu" or gamestate == "mappackmenu" or gamestate == "onlinemenu" or gamestate == "options" then
 		menu_mousepressed(x, y, button)
 	elseif gamestate == "game" then
@@ -1402,7 +1453,10 @@ function love.mousepressed(x, y, button)
 	end
 end
 
-function love.mousereleased(x, y, button)
+function love.mousereleased(x, y, button, istouch)
+	if isandroid and istouch then
+		return
+	end
 	if gamestate == "menu" or gamestate == "options" then
 		menu_mousereleased(x, y, button)
 	elseif gamestate == "game" then
@@ -1411,6 +1465,30 @@ function love.mousereleased(x, y, button)
 
 	for i, v in pairs(guielements) do
 		v:unclick(x, y, button)
+	end
+end
+
+function love.resize(w, h)
+	if isandroid and touchcontrols then
+		touchcontrols.updateLayout()
+	end
+end
+
+function love.touchpressed(id, x, y, dx, dy, pressure)
+	if touchcontrols then
+		touchcontrols.touchpressed(id, x, y)
+	end
+end
+
+function love.touchmoved(id, x, y, dx, dy, pressure)
+	if touchcontrols then
+		touchcontrols.touchmoved(id, x, y)
+	end
+end
+
+function love.touchreleased(id, x, y, dx, dy, pressure)
+	if touchcontrols then
+		touchcontrols.touchreleased(id, x, y)
 	end
 end
 

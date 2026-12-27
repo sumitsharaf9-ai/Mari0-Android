@@ -3853,26 +3853,41 @@ function playsound(sound)
 end
 
 function runkey(i)
+	if i == 1 and touchcontrols and touchcontrols.isDown("run") then
+		return true
+	end
 	local s = controls[i]["run"]
 	return checkkey(s)
 end
 
 function rightkey(i)
+	if i == 1 and touchcontrols and touchcontrols.isDown("right") then
+		return true
+	end
 	local s = controls[i]["right"]
 	return checkkey(s)
 end
 
 function leftkey(i)
+	if i == 1 and touchcontrols and touchcontrols.isDown("left") then
+		return true
+	end
 	local s = controls[i]["left"]
 	return checkkey(s)
 end
 
 function downkey(i)
+	if i == 1 and touchcontrols and touchcontrols.isDown("down") then
+		return true
+	end
 	local s = controls[i]["down"]
 	return checkkey(s)
 end
 
 function upkey(i)
+	if i == 1 and touchcontrols and touchcontrols.isDown("up") then
+		return true
+	end
 	local s = controls[i]["up"]
 	return checkkey(s)
 end
