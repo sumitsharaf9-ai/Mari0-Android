@@ -560,7 +560,7 @@ function characters.shoot(player)
 		characters.playSfx("laser")
 		return
 	end
-	elseif p.spread or tier >= 3 then
+	if p.spread or tier >= 3 then
 		-- Power-up / magic spread
 		local count = (tier >= 2) and 3 or 1
 		if count == 3 then
