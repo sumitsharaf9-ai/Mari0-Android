@@ -552,6 +552,43 @@ function characters.shoot(player)
 		return
 	end
 
+	if p.morphBall then
+		-- Samus Beam Ladder: Short -> Long -> Wave (passes through walls)
+		local wave = (tier >= 3)
+		local beamLife = (tier == 1) and 0.45 or 1.6
+		spawnProj(spawnX, spawnY, angle, 27, 6, 0, beamLife, wave, wave, tier >= 3)
+		characters.playSfx("laser")
+		return
+	end
+	elseif p.spread or tier >= 3 then
+		-- Power-up / magic spread
+		local count = (tier >= 2) and 3 or 1
+		if count == 3 then
+			for _, off in ipairs({-0.18, 0, 0.18}) do
+				spawnProj(spawnX, spawnY, angle + off, speed, p.proj or 5, p.spin or 0, life)
+			end
+		else
+			spawnProj(spawnX, spawnY, angle, speed, p.proj or 5, p.spin or 0, life)
+		end
+	elseif tier >= 2 then
+		-- Twin shot when Mushroom powered up
+		spawnProj(spawnX, spawnY - 0.18, angle, speed, p.proj or 5, p.spin or 0, life)
+		spawnProj(spawnX, spawnY + 0.18, angle, speed, p.proj or 5, p.spin or 0, life)
+	else
+		spawnProj(spawnX, spawnY, angle, speed, p.proj or 5, p.spin or 0, life)
+	end
+
+	characters.playSfx(p.sfx)
+end
+
+function characters.special(player)
+	if not player or player.dead or not player.controlsenabled then return end
+	if characters.specialCooldown > 0 then return end
+	local p = characters.getProfile()
+	local angle = player.pointingangle or (-math.pi / 2)
+	local spawnX = player.x + player.width / 2
+	local spawnY = player.y + player.height * 0.45
+
 	if p.tank then
 		characters.specialCooldown = 0.55
 		for _, off in ipairs({-0.30, -0.10, 0.10, 0.30}) do
@@ -590,43 +627,6 @@ function characters.shoot(player)
 		characters.playSfx("slash")
 		return
 	end
-
-	if p.morphBall then
-		-- Samus Beam Ladder: Short -> Long -> Wave (passes through walls)
-		local wave = (tier >= 3)
-		local beamLife = (tier == 1) and 0.45 or 1.6
-		spawnProj(spawnX, spawnY, angle, 27, 6, 0, beamLife, wave, wave, tier >= 3)
-		characters.playSfx("laser")
-		return
-	end
-	elseif p.spread or tier >= 3 then
-		-- Power-up / magic spread
-		local count = (tier >= 2) and 3 or 1
-		if count == 3 then
-			for _, off in ipairs({-0.18, 0, 0.18}) do
-				spawnProj(spawnX, spawnY, angle + off, speed, p.proj or 5, p.spin or 0, life)
-			end
-		else
-			spawnProj(spawnX, spawnY, angle, speed, p.proj or 5, p.spin or 0, life)
-		end
-	elseif tier >= 2 then
-		-- Twin shot when Mushroom powered up
-		spawnProj(spawnX, spawnY - 0.18, angle, speed, p.proj or 5, p.spin or 0, life)
-		spawnProj(spawnX, spawnY + 0.18, angle, speed, p.proj or 5, p.spin or 0, life)
-	else
-		spawnProj(spawnX, spawnY, angle, speed, p.proj or 5, p.spin or 0, life)
-	end
-
-	characters.playSfx(p.sfx)
-end
-
-function characters.special(player)
-	if not player or player.dead or not player.controlsenabled then return end
-	if characters.specialCooldown > 0 then return end
-	local p = characters.getProfile()
-	local angle = player.pointingangle or (-math.pi / 2)
-	local spawnX = player.x + player.width / 2
-	local spawnY = player.y + player.height * 0.45
 
 	if p.morphBall then
 		characters.specialCooldown = 0.35
