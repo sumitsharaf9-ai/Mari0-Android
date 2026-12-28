@@ -103,23 +103,23 @@ characternames = {
 characters.profiles = {
 	mario        = { portalGun = true,  music = nil,       sfx = nil,      speedMul = 1.00, jumpMul = 1.00, gravMul = 1.00, airJumps = 0, proj = 1,  rate = 0.20 },
 	chell        = { portalGun = true,  music = nil,       sfx = "buster", speedMul = 1.04, jumpMul = 1.03, gravMul = 0.98, airJumps = 0, proj = 5,  rate = 0.20 },
-	bill         = { portalGun = false, music = "vic",     sfx = "gun",    speedMul = 1.12, jumpMul = 1.02, gravMul = 1.00, airJumps = 0, proj = 1,  rate = 0.13, contra = true },
-	lance        = { portalGun = false, music = "vic",     sfx = "gun",    speedMul = 1.12, jumpMul = 1.02, gravMul = 1.00, airJumps = 0, proj = 2,  rate = 0.13, contra = true },
-	simon        = { portalGun = false, music = "cv3",     sfx = "slash",  speedMul = 0.96, jumpMul = 1.05, gravMul = 1.05, airJumps = 1, proj = 4,  rate = 0.22, spin = 14 },
+	bill         = { portalGun = false, music = "vic",     sfx = "gun",    speedMul = 1.12, jumpMul = 1.02, gravMul = 1.00, airJumps = 0, proj = 1,  rate = 0.13, contra = true, noStomp = true },
+	lance        = { portalGun = false, music = "vic",     sfx = "gun",    speedMul = 1.12, jumpMul = 1.02, gravMul = 1.00, airJumps = 0, proj = 2,  rate = 0.13, contra = true, noStomp = true },
+	simon        = { portalGun = false, music = "cv3",     sfx = "slash",  speedMul = 0.96, jumpMul = 1.05, gravMul = 1.05, airJumps = 1, proj = 4,  rate = 0.22, spin = 14, noStomp = true, whipLadder = true },
 	alucard      = { portalGun = false, music = "cv3",     sfx = "magic",  speedMul = 1.08, jumpMul = 1.06, gravMul = 0.90, airJumps = 2, proj = 2,  rate = 0.18, spread = 3 },
 	sypha        = { portalGun = false, music = "cv3",     sfx = "magic",  speedMul = 1.00, jumpMul = 1.02, gravMul = 0.95, airJumps = 1, proj = 5,  rate = 0.17, spread = 3 },
 	grant        = { portalGun = false, music = "cv3",     sfx = "slash",  speedMul = 1.18, jumpMul = 1.10, gravMul = 0.90, airJumps = 2, proj = 9,  rate = 0.16, spin = 18 },
-	megaman      = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.02, jumpMul = 1.00, gravMul = 1.02, airJumps = 0, proj = 5,  rate = 0.15 },
+	megaman      = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.02, jumpMul = 1.00, gravMul = 1.02, airJumps = 0, proj = 5,  rate = 0.15, noStomp = true, chargeShot = true },
 	protoman     = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.05, jumpMul = 1.02, gravMul = 1.00, airJumps = 0, proj = 5,  rate = 0.14 },
 	bass         = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.14, jumpMul = 1.04, gravMul = 0.98, airJumps = 1, proj = 5,  rate = 0.11 },
 	roll         = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.06, jumpMul = 1.04, gravMul = 0.96, airJumps = 1, proj = 12, rate = 0.17 },
-	samus        = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.04, jumpMul = 1.08, gravMul = 0.84, airJumps = 1, proj = 6,  rate = 0.15 },
-	link         = { portalGun = false, music = "zelda2",  sfx = "slash",  speedMul = 1.02, jumpMul = 1.00, gravMul = 1.00, airJumps = 0, proj = 7,  rate = 0.20, spin = 10 },
+	samus        = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.04, jumpMul = 1.08, gravMul = 0.84, airJumps = 1, proj = 6,  rate = 0.15, noStomp = true, morphBall = true },
+	link         = { portalGun = false, music = "zelda2",  sfx = "slash",  speedMul = 1.02, jumpMul = 1.00, gravMul = 1.00, airJumps = 0, proj = 7,  rate = 0.20, spin = 10, noStomp = true, boomerang = true },
 	zelda2link   = { portalGun = false, music = "zelda2",  sfx = "slash",  speedMul = 1.05, jumpMul = 1.05, gravMul = 0.98, airJumps = 0, proj = 7,  rate = 0.18, spin = 12 },
-	ryu          = { portalGun = false, music = "tmnt",    sfx = "slash",  speedMul = 1.22, jumpMul = 1.12, gravMul = 0.95, airJumps = 1, proj = 9,  rate = 0.15, spin = 20 },
+	ryu          = { portalGun = false, music = "tmnt",    sfx = "slash",  speedMul = 1.22, jumpMul = 1.12, gravMul = 0.95, airJumps = 1, proj = 9,  rate = 0.15, spin = 20, wallClimb = true },
 	sophia       = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.08, jumpMul = 1.10, gravMul = 0.85, airJumps = 1, proj = 11, rate = 0.18 },
 	pit          = { portalGun = false, music = "zelda2",  sfx = "slash",  speedMul = 1.04, jumpMul = 1.02, gravMul = 0.82, airJumps = 4, proj = 7,  rate = 0.17 },
-	kirby        = { portalGun = false, music = "kirby",   sfx = "magic",  speedMul = 0.98, jumpMul = 0.96, gravMul = 0.78, airJumps = 6, proj = 12, rate = 0.18 },
+	kirby        = { portalGun = false, music = "kirby",   sfx = "magic",  speedMul = 0.98, jumpMul = 0.96, gravMul = 0.78, airJumps = 6, proj = 12, rate = 0.18, inhale = true },
 	metaknight   = { portalGun = false, music = "kirby",   sfx = "slash",  speedMul = 1.16, jumpMul = 1.04, gravMul = 0.82, airJumps = 5, proj = 7,  rate = 0.14, spin = 12 },
 	vicviper     = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.25, jumpMul = 0.88, gravMul = 0.45, airJumps = 99, proj = 10, rate = 0.12 },
 	twinbee      = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.20, jumpMul = 0.88, gravMul = 0.45, airJumps = 99, proj = 10, rate = 0.13 },
@@ -159,6 +159,13 @@ characters.shootCooldown = 0
 characters.pickupImg = nil
 characters.pickupQuads = {}
 characters.slashes = {}
+characters.bombs = {}
+characters.boomerangs = {}
+characters.chargeTimer = 0
+characters.wasCharging = false
+characters.kirbyInhaleTimer = 0
+characters.kirbyCopy = nil
+
 characters.meleeHeroes = {
 	simon = { reach = 3.2, color = {0.95, 0.78, 0.35}, style = "whip" },
 	link = { reach = 2.0, color = {0.45, 0.95, 0.55}, style = "sword" },
@@ -431,12 +438,21 @@ function characters.drawPlayer(v, dirscale, horscale)
 	local px = math.floor(((v.x - xscroll) * 16 + v.width * 8) * scale)
 	local py = math.floor(((v.y + v.height) * 16) * scale)
 
+	if characters.current() == "megaman" and characters.chargeTimer > 0.25 then
+		local pulse = 0.5 + 0.5 * math.sin(love.timer.getTime() * 24)
+		if characters.chargeTimer >= 0.75 then
+			love.graphics.setColor(0.3, 0.95, 1.0, 0.45 + 0.35 * pulse)
+		else
+			love.graphics.setColor(0.2, 0.6, 1.0, 0.35)
+		end
+		love.graphics.circle("fill", px, py - 12 * scale, (11 + 3 * pulse) * scale)
+	end
 	love.graphics.setColor(1, 1, 1)
 	love.graphics.draw(img, quads[frame], px, py, v.rotation or 0, sx, sy, 24, 48)
 	return true
 end
 
-local function spawnProj(x, y, angle, speed, frame, spin, life)
+local function spawnProj(x, y, angle, speed, frame, spin, life, pierce, wave, big)
 	table.insert(characters.projectiles, {
 		x = x,
 		y = y,
@@ -445,7 +461,11 @@ local function spawnProj(x, y, angle, speed, frame, spin, life)
 		frame = frame,
 		rot = 0,
 		spin = spin or 0,
-		life = life or 1.6
+		life = life or 1.6,
+		pierce = pierce or false,
+		wave = wave or false,
+		big = big or false,
+		hit = {}
 	})
 end
 
@@ -463,22 +483,53 @@ function characters.shoot(player)
 
 	characters.shootCooldown = p.rate or 0.18
 
+	-- Samus Morph Ball Bomb when ducking
+	if p.morphBall and player.ducking then
+		if #characters.bombs < 3 then
+			table.insert(characters.bombs, { x = spawnX, y = player.y + player.height - 0.35, timer = 0.7 })
+			characters.playSfx("buster")
+		end
+		return
+	end
+
+	-- Kirby Copy Ability or Inhale
+	if p.inhale then
+		if characters.kirbyCopy == "fire" then
+			for _, off in ipairs({-0.18, 0, 0.18}) do
+				spawnProj(spawnX, spawnY, angle + off, 24, 2, 12, 0.9, false, false, true)
+			end
+			characters.playSfx("magic")
+		elseif characters.kirbyCopy == "shell" then
+			spawnProj(spawnX, spawnY, angle, 28, 12, 20, 1.5, true, false, true)
+			characters.playSfx("gun")
+		elseif characters.kirbyCopy == "star" then
+			spawnProj(spawnX, spawnY, angle, 26, 12, 16, 1.6, true, false, true)
+			characters.kirbyCopy = nil
+			characters.playSfx("magic")
+		else
+			characters.kirbyInhaleTimer = 0.35
+			characters.playSfx("magic")
+		end
+		return
+	end
+
 	local m = characters.meleeHeroes[characters.current()]
 	if m then
 		local dir = (math.sin(angle) <= 0) and 1 or -1
+		local reach = m.reach
+		local col = m.color
+		if p.whipLadder then
+			if tier == 2 then reach = 3.8; col = {1.0, 0.85, 0.2}
+			elseif tier >= 3 then reach = 4.4; col = {1.0, 0.35, 0.1} end
+		end
 		table.insert(characters.slashes, {
-			x = spawnX,
-			y = spawnY,
-			dir = dir,
-			reach = m.reach,
-			color = m.color,
-			style = m.style,
-			life = 0.16,
-			maxLife = 0.16,
-			hit = {}
+			x = spawnX, y = spawnY, dir = dir, reach = reach,
+			color = col, style = m.style, life = 0.16, maxLife = 0.16, hit = {}
 		})
-		if tier >= 2 then
+		if tier >= 2 and not p.whipLadder then
 			spawnProj(spawnX, spawnY, angle, speed, p.proj or 7, p.spin or 10, life)
+		elseif p.whipLadder and tier >= 3 then
+			spawnProj(spawnX, spawnY, angle, 22, 2, 10, 0.7)
 		end
 		characters.playSfx(p.sfx or "slash")
 		return
@@ -486,18 +537,29 @@ function characters.shoot(player)
 
 	if p.contra then
 		if tier >= 3 then
-			-- 5-way super spread
-			for _, off in ipairs({-0.36, -0.18, 0, 0.18, 0.36}) do
-				spawnProj(spawnX, spawnY, angle + off, speed, 2, 0, life)
-			end
+			-- Contra Laser (piercing beam!)
+			spawnProj(spawnX, spawnY, angle, 34, 10, 0, 1.4, true, false, true)
+			characters.playSfx("laser")
 		elseif tier >= 2 then
-			-- 3-way spread gun
 			for _, off in ipairs({-0.22, 0, 0.22}) do
 				spawnProj(spawnX, spawnY, angle + off, speed, 2, 0, life)
 			end
+			characters.playSfx("gun")
 		else
 			spawnProj(spawnX, spawnY, angle, speed, p.proj or 1, 0, life)
+			characters.playSfx("gun")
 		end
+		return
+	end
+
+	if p.morphBall then
+		-- Samus Beam Ladder: Short -> Long -> Wave (passes through walls)
+		local wave = (tier >= 3)
+		local beamLife = (tier == 1) and 0.45 or 1.6
+		spawnProj(spawnX, spawnY, angle, 27, 6, 0, beamLife, wave, wave, tier >= 3)
+		characters.playSfx("laser")
+		return
+	end
 	elseif p.spread or tier >= 3 then
 		-- Power-up / magic spread
 		local count = (tier >= 2) and 3 or 1
@@ -527,8 +589,40 @@ function characters.special(player)
 	local spawnX = player.x + player.width / 2
 	local spawnY = player.y + player.height * 0.45
 
+	if p.morphBall then
+		characters.specialCooldown = 0.35
+		table.insert(characters.bombs, { x = spawnX, y = player.y + player.height - 0.35, timer = 0.7 })
+		characters.playSfx("buster")
+		return
+	end
+
+	if p.boomerang or p.whipLadder then
+		characters.specialCooldown = 0.55
+		local dir = (math.sin(angle) <= 0) and 1 or -1
+		table.insert(characters.boomerangs, {
+			x = spawnX, y = spawnY,
+			vx = -math.sin(angle) * 20, vy = -math.cos(angle) * 20,
+			t = 0, frame = p.whipLadder and 4 or 3, rot = 0, dir = dir
+		})
+		characters.playSfx("slash")
+		return
+	end
+
+	if p.inhale then
+		characters.specialCooldown = 0.4
+		characters.kirbyInhaleTimer = 0.4
+		characters.playSfx("magic")
+		return
+	end
+
+	if p.chargeShot then
+		characters.specialCooldown = 0.65
+		spawnProj(spawnX, spawnY, angle, 30, 5, 0, 1.6, true, false, true)
+		characters.playSfx("laser")
+		return
+	end
+
 	characters.specialCooldown = 0.75
-	-- Radial 5-shot burst or charged mega shot
 	for _, off in ipairs({-0.45, -0.22, 0, 0.22, 0.45}) do
 		spawnProj(spawnX, spawnY, angle + off, 28, p.proj or 2, p.spin or 12, 1.4)
 	end
@@ -549,6 +643,7 @@ function characters.update(dt)
 	if gamestate == "game" and not pausemenuopen and not editormode then
 		local p = objects and objects["player"] and objects["player"][1]
 		if p then
+			local prof = characters.getProfile()
 			local wantFire = false
 			if touchcontrols and touchcontrols.enabled then
 				if touchcontrols.isDown("atk") then
@@ -559,8 +654,117 @@ function characters.update(dt)
 			elseif not characters.hasPortalGun() and runkey(1) then
 				wantFire = true
 			end
-			if wantFire and characters.shootCooldown <= 0 then
+
+			if prof.chargeShot then
+				if wantFire then
+					characters.chargeTimer = characters.chargeTimer + dt
+					characters.wasCharging = true
+				elseif characters.wasCharging then
+					if characters.chargeTimer >= 0.75 then
+						local angle = p.pointingangle or (-math.pi / 2)
+						spawnProj(p.x + p.width/2, p.y + p.height*0.45, angle, 30, 5, 0, 1.6, true, false, true)
+						characters.playSfx("laser")
+					else
+						characters.shoot(p)
+					end
+					characters.chargeTimer = 0
+					characters.wasCharging = false
+				end
+			elseif wantFire and characters.shootCooldown <= 0 then
 				characters.shoot(p)
+			end
+
+			-- Kirby inhale suction
+			if characters.kirbyInhaleTimer > 0 then
+				characters.kirbyInhaleTimer = math.max(0, characters.kirbyInhaleTimer - dt)
+				local facing = (math.sin(p.pointingangle or (-math.pi/2)) <= 0) and 1 or -1
+				local kx, ky = p.x + p.width / 2, p.y + p.height / 2
+				if objects then
+					for _, etype in ipairs(enemyTables) do
+						if objects[etype] then
+							for _, e in pairs(objects[etype]) do
+								if e and not e.dead and e.x and e.y and e.width and e.height then
+									local ex, ey = e.x + e.width / 2, e.y + e.height / 2
+									local dx, dy = ex - kx, ey - ky
+									if dx * facing >= -0.3 and math.abs(dx) < 4.5 and math.abs(dy) < 1.6 then
+										e.x = e.x - facing * 8 * dt
+										if math.abs(dx) < 0.8 then
+											if e.shotted then e:shotted(facing > 0 and "right" or "left") end
+											if etype == "koopa" then characters.kirbyCopy = "shell"
+											elseif etype == "bowser" or etype == "upfire" then characters.kirbyCopy = "fire"
+											else characters.kirbyCopy = "star" end
+											characters.kirbyInhaleTimer = 0
+											break
+										end
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
+	-- Samus Morph Ball Bombs
+	for i = #characters.bombs, 1, -1 do
+		local b = characters.bombs[i]
+		b.timer = b.timer - dt
+		if b.timer <= 0 then
+			if objects then
+				for _, etype in ipairs(enemyTables) do
+					if objects[etype] then
+						for _, e in pairs(objects[etype]) do
+							if e and not e.dead and e.x and e.y then
+								if math.abs(e.x - b.x) < 2.4 and math.abs(e.y - b.y) < 2.4 and e.shotted then
+									e:shotted("right")
+									if addpoints then addpoints(200, e.x, e.y) end
+								end
+							end
+						end
+					end
+				end
+			end
+			characters.playSfx("gun")
+			table.remove(characters.bombs, i)
+		end
+	end
+
+	-- Link / Simon Boomerangs
+	for i = #characters.boomerangs, 1, -1 do
+		local bm = characters.boomerangs[i]
+		bm.t = bm.t + dt
+		bm.rot = bm.rot + 18 * dt
+		local p1 = objects and objects["player"] and objects["player"][1]
+		if bm.t > 0.42 and p1 then
+			local dx = (p1.x + p1.width/2) - bm.x
+			local dy = (p1.y + p1.height/2) - bm.y
+			local d = math.sqrt(dx*dx + dy*dy)
+			if d < 0.7 or bm.t > 1.8 then
+				table.remove(characters.boomerangs, i)
+				bm = nil
+			else
+				bm.x = bm.x + (dx / d) * 22 * dt
+				bm.y = bm.y + (dy / d) * 22 * dt
+			end
+		else
+			bm.x = bm.x + bm.vx * dt
+			bm.y = bm.y + bm.vy * dt
+		end
+		if bm and objects then
+			for _, etype in ipairs(enemyTables) do
+				if objects[etype] then
+					for _, e in pairs(objects[etype]) do
+						if e and not e.dead and e.x and e.y and e.width and e.height then
+							if bm.x >= e.x - 0.4 and bm.x <= e.x + e.width + 0.4 and bm.y >= e.y - 0.4 and bm.y <= e.y + e.height + 0.4 then
+								if e.shotted then
+									e:shotted(bm.vx >= 0 and "right" or "left")
+									if addpoints then addpoints(100, e.x, e.y) end
+								end
+							end
+						end
+					end
+				end
 			end
 		end
 	end
@@ -606,7 +810,7 @@ function characters.update(dt)
 
 		local remove = pr.life <= 0
 
-		if not remove and map then
+		if not remove and not pr.wave and map then
 			local tx = math.floor(pr.x) + 1
 			local ty = math.floor(pr.y) + 1
 			if inmap and inmap(tx, ty) and map[tx] and map[tx][ty] then
@@ -622,15 +826,15 @@ function characters.update(dt)
 				if objects[etype] then
 					for _, e in pairs(objects[etype]) do
 						if e and not e.dead and e.x and e.y and e.width and e.height then
-							if pr.x >= e.x - 0.35 and pr.x <= e.x + e.width + 0.35 and pr.y >= e.y - 0.35 and pr.y <= e.y + e.height + 0.35 then
+							if not pr.hit[e] and pr.x >= e.x - 0.35 and pr.x <= e.x + e.width + 0.35 and pr.y >= e.y - 0.35 and pr.y <= e.y + e.height + 0.35 then
 								if e.shotted then
 									local dir = pr.vx >= 0 and "right" or "left"
 									e:shotted(dir)
 									if addpoints then
 										addpoints(100, e.x + e.width / 2, e.y)
 									end
-									remove = true
-									break
+									pr.hit[e] = true
+									if not pr.pierce then remove = true; break end
 								end
 							end
 						end
@@ -647,6 +851,29 @@ function characters.update(dt)
 end
 
 function characters.drawProjectiles()
+	for _, b in ipairs(characters.bombs) do
+		local px = math.floor((b.x - xscroll) * 16 * scale)
+		local py = math.floor(b.y * 16 * scale)
+		love.graphics.setColor(1, b.timer < 0.25 and 0.2 or 0.7, 0.1, 1)
+		love.graphics.circle("fill", px, py, 4 * scale)
+		love.graphics.setColor(1, 1, 1, 0.9)
+		love.graphics.circle("line", px, py, 4 * scale)
+	end
+	for _, bm in ipairs(characters.boomerangs) do
+		local q = characters.projQuads[bm.frame] or characters.projQuads[3]
+		if q and characters.projImg then
+			love.graphics.setColor(1, 1, 1)
+			love.graphics.draw(characters.projImg, q, math.floor((bm.x - xscroll)*16*scale), math.floor(bm.y*16*scale), bm.rot, scale, scale, 8, 8)
+		end
+	end
+	if characters.kirbyInhaleTimer > 0 and objects and objects["player"] and objects["player"][1] then
+		local p1 = objects["player"][1]
+		local facing = (math.sin(p1.pointingangle or (-math.pi/2)) <= 0) and 1 or -1
+		local px = math.floor((p1.x + p1.width/2 - xscroll) * 16 * scale)
+		local py = math.floor((p1.y + p1.height/2) * 16 * scale)
+		love.graphics.setColor(1, 0.7, 0.9, 0.35)
+		love.graphics.arc("fill", px, py, 56 * scale, facing > 0 and -0.45 or (math.pi - 0.45), facing > 0 and 0.45 or (math.pi + 0.45))
+	end
 	for _, sl in ipairs(characters.slashes) do
 		local px = math.floor((sl.x - xscroll) * 16 * scale)
 		local py = math.floor(sl.y * 16 * scale)
@@ -669,7 +896,8 @@ function characters.drawProjectiles()
 		if q then
 			local px = math.floor((pr.x - xscroll) * 16 * scale)
 			local py = math.floor(pr.y * 16 * scale)
-			love.graphics.draw(characters.projImg, q, px, py, pr.rot, scale, scale, 8, 8)
+			local ps = pr.big and (scale * 1.6) or scale
+			love.graphics.draw(characters.projImg, q, px, py, pr.rot, ps, ps, 8, 8)
 		end
 	end
 end

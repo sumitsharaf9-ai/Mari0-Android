@@ -950,7 +950,15 @@ function mario:update(dt)
 			self.portaldotstimer = self.portaldotstimer - portaldotstime
 		end
 
-		if self.falling == false and self.jumping == false and self.size > 1 then
+		if self.wallClingTimer and self.wallClingTimer > 0 then
+			self.wallClingTimer = self.wallClingTimer - dt
+			if self.speedy > 2.5 then
+				self.speedy = 2.5
+			end
+		end
+
+		local canMorph = (characters and self.playernumber == 1 and characters.getStat("morphBall"))
+		if self.falling == false and self.jumping == false and (self.size > 1 or canMorph) then
 			if downkey(self.playernumber) then
 				if self.ducking == false then
 					self:duck(true)
@@ -1586,7 +1594,17 @@ function mario:jump()
 				return
 			end
 
-			if self.falling == false or (self.airJumpsLeft and self.airJumpsLeft > 0) then
+			if self.wallClingTimer and self.wallClingTimer > 0 then
+				playsound(jumpsound)
+				self.speedx = (self.wallCling == "right") and -8.5 or 8.5
+				self.speedy = -jumpforce * 1.05
+				self.wallClingTimer = 0
+				self.wallCling = nil
+				self.jumping = true
+				self.falling = false
+				self.animationstate = "jumping"
+				self:setquad()
+			elseif self.falling == false or (self.airJumpsLeft and self.airJumpsLeft > 0) then
 				if self.falling then
 					self.airJumpsLeft = self.airJumpsLeft - 1
 				end
@@ -1830,6 +1848,12 @@ function mario:floorcollide(a, b)
 end
 
 function mario:stompenemy(a, b)
+	if characters and self.playernumber == 1 and characters.getStat("noStomp") and not self.starred and not self.invincible then
+		if not (a == "koopa" and b.small and b.speedx == 0) then
+			self:die("Enemy (noStomp)")
+			return
+		end
+	end
 	local bounce = false
 	if a == "koopa" then
 		if b.small then
@@ -1993,6 +2017,10 @@ function mario:rightcollide(a, b)
 			destroyblock(x, y)
 			return false
 		end
+		if (self.jumping or self.falling) and characters and self.playernumber == 1 and characters.getStat("wallClimb") then
+			self.wallCling = "right"
+			self.wallClingTimer = 0.22
+		end
 	elseif a == "box" then
 		if self.speedx > maxwalkspeed/2 then
 			self.speedx = self.speedx - self.speedx * 6 * gdt
@@ -2087,6 +2115,10 @@ function mario:leftcollide(a, b)
 		if bigmario then
 			destroyblock(x, y)
 			return false
+		end
+		if (self.jumping or self.falling) and characters and self.playernumber == 1 and characters.getStat("wallClimb") then
+			self.wallCling = "left"
+			self.wallClingTimer = 0.22
 		end
 	elseif a == "box" then
 		if self.speedx < -maxwalkspeed/2 then
@@ -2893,6 +2925,9 @@ end
 
 function mario:duck(ducking) --goose
 	self.ducking = ducking
+	if self.size == 1 then
+		return
+	end
 	if self.ducking then
 		self.y = self.y + 12/16
 		self.height = 12/16
