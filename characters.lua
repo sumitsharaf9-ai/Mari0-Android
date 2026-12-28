@@ -106,9 +106,9 @@ characters.profiles = {
 	bill         = { portalGun = false, music = "vic",     sfx = "gun",    speedMul = 1.12, jumpMul = 1.02, gravMul = 1.00, airJumps = 0, proj = 1,  rate = 0.13, contra = true, noStomp = true },
 	lance        = { portalGun = false, music = "vic",     sfx = "gun",    speedMul = 1.12, jumpMul = 1.02, gravMul = 1.00, airJumps = 0, proj = 2,  rate = 0.13, contra = true, noStomp = true },
 	simon        = { portalGun = false, music = "cv3",     sfx = "slash",  speedMul = 0.96, jumpMul = 1.05, gravMul = 1.05, airJumps = 1, proj = 4,  rate = 0.22, spin = 14, noStomp = true, whipLadder = true },
-	alucard      = { portalGun = false, music = "cv3",     sfx = "magic",  speedMul = 1.08, jumpMul = 1.06, gravMul = 0.90, airJumps = 2, proj = 2,  rate = 0.18, spread = 3 },
-	sypha        = { portalGun = false, music = "cv3",     sfx = "magic",  speedMul = 1.00, jumpMul = 1.02, gravMul = 0.95, airJumps = 1, proj = 5,  rate = 0.17, spread = 3 },
-	grant        = { portalGun = false, music = "cv3",     sfx = "slash",  speedMul = 1.18, jumpMul = 1.10, gravMul = 0.90, airJumps = 2, proj = 9,  rate = 0.16, spin = 18 },
+	alucard      = { portalGun = false, music = "cv3",     sfx = "magic",  speedMul = 1.08, jumpMul = 1.06, gravMul = 0.90, airJumps = 2, proj = 2,  rate = 0.18, spread = 3, noStomp = true },
+	sypha        = { portalGun = false, music = "cv3",     sfx = "magic",  speedMul = 1.00, jumpMul = 1.02, gravMul = 0.95, airJumps = 1, proj = 5,  rate = 0.17, spread = 3, noStomp = true },
+	grant        = { portalGun = false, music = "cv3",     sfx = "slash",  speedMul = 1.18, jumpMul = 1.10, gravMul = 0.90, airJumps = 2, proj = 9,  rate = 0.16, spin = 18, wallClimb = true },
 	megaman      = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.02, jumpMul = 1.00, gravMul = 1.02, airJumps = 0, proj = 5,  rate = 0.15, noStomp = true, chargeShot = true },
 	protoman     = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.05, jumpMul = 1.02, gravMul = 1.00, airJumps = 0, proj = 5,  rate = 0.14 },
 	bass         = { portalGun = false, music = "mario3",  sfx = "buster", speedMul = 1.14, jumpMul = 1.04, gravMul = 0.98, airJumps = 1, proj = 5,  rate = 0.11 },
@@ -117,13 +117,13 @@ characters.profiles = {
 	link         = { portalGun = false, music = "zelda2",  sfx = "slash",  speedMul = 1.02, jumpMul = 1.00, gravMul = 1.00, airJumps = 0, proj = 7,  rate = 0.20, spin = 10, noStomp = true, boomerang = true },
 	zelda2link   = { portalGun = false, music = "zelda2",  sfx = "slash",  speedMul = 1.05, jumpMul = 1.05, gravMul = 0.98, airJumps = 0, proj = 7,  rate = 0.18, spin = 12 },
 	ryu          = { portalGun = false, music = "tmnt",    sfx = "slash",  speedMul = 1.22, jumpMul = 1.12, gravMul = 0.95, airJumps = 1, proj = 9,  rate = 0.15, spin = 20, wallClimb = true },
-	sophia       = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.08, jumpMul = 1.10, gravMul = 0.85, airJumps = 1, proj = 11, rate = 0.18 },
+	sophia       = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.08, jumpMul = 1.10, gravMul = 0.85, airJumps = 3, proj = 11, rate = 0.18, noStomp = true, tank = true },
 	pit          = { portalGun = false, music = "zelda2",  sfx = "slash",  speedMul = 1.04, jumpMul = 1.02, gravMul = 0.82, airJumps = 4, proj = 7,  rate = 0.17 },
 	kirby        = { portalGun = false, music = "kirby",   sfx = "magic",  speedMul = 0.98, jumpMul = 0.96, gravMul = 0.78, airJumps = 6, proj = 12, rate = 0.18, inhale = true },
-	metaknight   = { portalGun = false, music = "kirby",   sfx = "slash",  speedMul = 1.16, jumpMul = 1.04, gravMul = 0.82, airJumps = 5, proj = 7,  rate = 0.14, spin = 12 },
-	vicviper     = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.25, jumpMul = 0.88, gravMul = 0.45, airJumps = 99, proj = 10, rate = 0.12 },
-	twinbee      = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.20, jumpMul = 0.88, gravMul = 0.45, airJumps = 99, proj = 10, rate = 0.13 },
-	littlemac    = { portalGun = false, music = "mac",     sfx = "slash",  speedMul = 1.20, jumpMul = 1.02, gravMul = 1.02, airJumps = 0, proj = 1,  rate = 0.16, shortRange = true },
+	metaknight   = { portalGun = false, music = "kirby",   sfx = "slash",  speedMul = 1.16, jumpMul = 1.04, gravMul = 0.82, airJumps = 5, proj = 7,  rate = 0.14, spin = 12, tornado = true },
+	vicviper     = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.25, jumpMul = 0.88, gravMul = 0.45, airJumps = 99, proj = 10, rate = 0.12, noStomp = true, ship = true },
+	twinbee      = { portalGun = false, music = "vic",     sfx = "laser",  speedMul = 1.20, jumpMul = 0.88, gravMul = 0.45, airJumps = 99, proj = 10, rate = 0.13, noStomp = true, ship = true },
+	littlemac    = { portalGun = false, music = "mac",     sfx = "slash",  speedMul = 1.20, jumpMul = 1.02, gravMul = 1.02, airJumps = 0, proj = 1,  rate = 0.16, shortRange = true, starPunch = true },
 	leonardo     = { portalGun = false, music = "tmnt",    sfx = "slash",  speedMul = 1.12, jumpMul = 1.06, gravMul = 0.96, airJumps = 1, proj = 7,  rate = 0.17, spin = 16 },
 	raphael      = { portalGun = false, music = "tmnt",    sfx = "slash",  speedMul = 1.15, jumpMul = 1.05, gravMul = 0.96, airJumps = 1, proj = 9,  rate = 0.15, spin = 18 },
 	michelangelo = { portalGun = false, music = "tmnt",    sfx = "slash",  speedMul = 1.14, jumpMul = 1.08, gravMul = 0.94, airJumps = 1, proj = 4,  rate = 0.16, spin = 20 },
@@ -549,6 +549,45 @@ function characters.shoot(player)
 			spawnProj(spawnX, spawnY, angle, speed, p.proj or 1, 0, life)
 			characters.playSfx("gun")
 		end
+		return
+	end
+
+	if p.tank then
+		characters.specialCooldown = 0.55
+		for _, off in ipairs({-0.30, -0.10, 0.10, 0.30}) do
+			spawnProj(spawnX, spawnY, angle + off, 26, 11, 0, 1.5, false, false, true)
+		end
+		characters.playSfx("laser")
+		return
+	end
+
+	if p.ship then
+		characters.specialCooldown = 0.45
+		for _, off in ipairs({-0.25, 0, 0.25}) do
+			spawnProj(spawnX, spawnY, angle + off, 32, 10, 0, 1.5, true, false, false)
+		end
+		characters.playSfx("laser")
+		return
+	end
+
+	if p.tornado then
+		characters.specialCooldown = 0.60
+		local dir = (math.sin(angle) <= 0) and 1 or -1
+		table.insert(characters.slashes, {
+			x = spawnX, y = spawnY, dir = dir, reach = 2.8,
+			color = {1.0, 0.9, 0.3}, style = "whip", life = 0.25, maxLife = 0.25, hit = {}
+		})
+		spawnProj(spawnX, spawnY, angle, 24, 7, 24, 1.2, true, false, true)
+		characters.playSfx("slash")
+		return
+	end
+
+	if p.starPunch then
+		characters.specialCooldown = 0.55
+		local dir = (math.sin(angle) <= 0) and 1 or -1
+		player.speedx = dir * 14
+		spawnProj(spawnX, spawnY, angle, 26, 12, 18, 0.7, true, false, true)
+		characters.playSfx("slash")
 		return
 	end
 
